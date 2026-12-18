@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THREE STRIKES: LOS ANGELES</title>
+<style>
+body {
+  margin: 0;
+  background: #111827;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+main {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 20px;
+}
+.panel {
+  background: #263449;
+  padding: 25px;
+  border-radius: 15px;
+  margin: 20px 0;
+}
+button {
+  padding: 14px;
+  margin: 6px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>THREE STRIKES</h1>
+<h2>LOS ANGELES</h2>
+<p>YOUR SECOND CHANCE STARTS HERE</p>
+
+<div class="panel">
+<h2>REHABILITATION CENTER</h2>
+<p id="message">Welcome. Follow the rules and earn your second chance.</p>
+<h3>Strikes: <span id="strikes">0</span> / 3</h3>
+<button onclick="followRule()">Follow Rules</button>
+<button onclick="breakRule()">Break a Rule</button>
+</div>
+
+<div class="panel">
+<h3>Player Status</h3>
+<p id="status">You are currently in rehabilitation.</p>
+</div>
+</main>
+
+<script>
+let strikes = 0;
+
+function followRule() {
+  document.getElementById("message").textContent =
+    "Good job. Keep working toward recovery.";
+}
+
+function breakRule() {
+  if (strikes >= 3) return;
+
+  strikes++;
+  document.getElementById("strikes").textContent = strikes;
+
+  if (strikes === 3) {
+    document.getElementById("message").textContent =
+      "You received your third strike. You have been discharged.";
+    document.getElementById("status").textContent =
+      "You are now outside the rehabilitation center. Your survival journey begins.";
+  } else {
+    document.getElementById("message").textContent =
+      "Warning! You received a strike. Follow the rules.";
+  }
+}
+</script>
+</body>
+</html>
+
