@@ -1,218 +1,489 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>THREE STRIKES: LOS ANGELES</title>
+
 <style>
-:root{--gold:#f4c542;--panel:rgba(8,13,22,.88);--line:rgba(255,255,255,.16)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101722;color:#fff;font-family:Arial,Helvetica,sans-serif}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;inset:0;pointer-events:none}
-#brand{position:absolute;left:12px;top:10px;padding:9px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-weight:900;letter-spacing:1px;font-size:13px}
-#subtitle{display:block;color:#b8c6d9;font-size:10px;font-weight:600;letter-spacing:.5px;margin-top:4px}
-#stats{position:absolute;right:10px;top:10px;width:min(225px,48vw);padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:11px}
-.stat{display:grid;grid-template-columns:55px 1fr 25px;gap:6px;align-items:center;margin:5px 0}
-.track{height:7px;background:#303b4a;border-radius:9px;overflow:hidden}.fill{height:100%;width:50%;background:#64c98b;border-radius:9px}
-#cash{margin-top:7px;color:var(--gold);font-weight:800}
-#location{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:7px 11px;border-radius:20px;background:rgba(8,13,22,.75);font-size:11px;white-space:nowrap}
-#prompt{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);padding:9px 13px;background:rgba(8,13,22,.86);border:1px solid var(--line);border-radius:9px;font-size:13px;text-align:center;max-width:85vw}
-#message{position:absolute;left:50%;top:58px;transform:translateX(-50%);padding:10px 14px;background:rgba(8,13,22,.92);border:1px solid var(--line);border-radius:10px;font-size:13px;text-align:center;max-width:88vw;display:none}
-#controls{position:absolute;left:12px;bottom:14px;display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:42px 42px;gap:5px;pointer-events:auto}
-.ctrl{border:1px solid #ffffff55;background:#101a2bd9;color:#fff;border-radius:10px;font-size:18px;font-weight:bold;touch-action:none}
-#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
-#actions{position:absolute;right:12px;bottom:16px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
-.action{border:1px solid #ffffff55;background:#18263bdf;color:#fff;border-radius:11px;padding:11px 13px;font-weight:800;font-size:12px;min-width:112px}
-.action.primary{background:#b7861c;color:#17120a;border-color:#f7d77a}
-#dialog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);padding:18px;background:rgba(8,13,22,.97);border:1px solid #ffffff44;border-radius:15px;display:none;pointer-events:auto;box-shadow:0 15px 60px #0009}
-#dialog h2{font-size:18px;margin:0 0 8px;color:var(--gold)}#dialog p{font-size:14px;line-height:1.45;color:#e4eaf2;margin:0 0 14px}
-.dialogButtons{display:flex;flex-wrap:wrap;gap:8px}.dialogButtons button{flex:1;min-width:120px;padding:11px;border:0;border-radius:9px;font-weight:800;background:#e0b33a;color:#17120a}.dialogButtons button.secondary{background:#34445c;color:white}
-#help{position:absolute;right:12px;top:114px;background:rgba(8,13,22,.72);border-radius:8px;padding:7px 9px;color:#cbd5e1;font-size:10px;line-height:1.5;max-width:190px}
-#effect{position:fixed;inset:-10px;pointer-events:none;opacity:0;backdrop-filter:blur(0px);background:rgba(110,170,150,0);z-index:5}
-#start{position:fixed;inset:0;z-index:10;background:linear-gradient(160deg,#111b2b,#29394c);display:flex;align-items:center;justify-content:center;padding:22px}
-#startCard{width:min(500px,94vw);background:#0b1320;border:1px solid #ffffff2c;border-radius:18px;padding:24px;box-shadow:0 20px 70px #0009}
-#startCard h1{font-size:clamp(25px,6vw,38px);line-height:1;margin:0 0 9px;color:var(--gold)}
-#startCard p{color:#d4deeb;line-height:1.5;font-size:14px}
-#startCard button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--gold);font-weight:900;font-size:15px}
-#startCard small{display:block;color:#9eacbf;margin-top:12px;line-height:1.4}
-@media(max-width:600px){#help{display:none}#stats{top:58px;right:8px;width:174px}#location{top:10px;left:auto;right:8px;transform:none}#brand{max-width:170px}#prompt{bottom:116px;font-size:12px}}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  overflow:hidden;
+  background:#10141c;
+  font-family:Arial,sans-serif;
+  color:white;
+}
+#menu {
+  position:fixed;
+  inset:0;
+  z-index:10;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background:linear-gradient(#080d19dd,#111827ee);
+}
+.panel {
+  padding:28px;
+  width:min(90%,480px);
+  border:1px solid #59677b;
+  border-radius:16px;
+  background:#121a28;
+}
+h1 { color:#ffca45; font-size:34px; }
+#menu button {
+  background:#e7a923;
+  border:0;
+  padding:18px 35px;
+  font-size:21px;
+  font-weight:bold;
+  border-radius:8px;
+  cursor:pointer;
+}
+#menu button:active { transform:scale(.97); }
+small { display:block; margin-top:20px; color:#aab5c5; }
+#hud {
+  display:none;
+  position:fixed;
+  top:12px;
+  left:12px;
+  z-index:5;
+  background:#101827dd;
+  padding:12px;
+  border-radius:8px;
+}
+#controls {
+  display:none;
+  position:fixed;
+  bottom:20px;
+  left:20px;
+  z-index:6;
+  width:150px;
+  height:125px;
+}
+.ctrl {
+  position:absolute;
+  width:48px;
+  height:48px;
+  border:1px solid white;
+  border-radius:10px;
+  background:#18283cdd;
+  color:white;
+  font-size:25px;
+  touch-action:none;
+}
+#up { left:51px; top:0; }
+#down { left:51px; bottom:0; }
+#left { left:0; top:39px; }
+#right { right:0; top:39px; }
+#look {
+  position:fixed;
+  bottom:25px;
+  right:15px;
+  z-index:6;
+  color:white;
+  background:#17263ddd;
+  border-radius:8px;
+  padding:10px;
+  font-size:12px;
+  display:none;
+}
+canvas { display:block; }
 </style>
 </head>
-<body>
-<div id="hud">
-  <div id="brand">THREE STRIKES: LA<span id="subtitle">SURVIVE • CHOOSE • RECOVER</span></div>
-  <div id="location">OUTSIDE REHAB</div>
-  <div id="stats">
-    <div class="stat"><span>Hunger</span><div class="track"><div id="hungerFill" class="fill"></div></div><b id="hungerNum">80</b></div>
-    <div class="stat"><span>Thirst</span><div class="track"><div id="thirstFill" class="fill"></div></div><b id="thirstNum">80</b></div>
-    <div class="stat"><span>Energy</span><div class="track"><div id="energyFill" class="fill"></div></div><b id="energyNum">85</b></div>
-    <div class="stat"><span>Recovery</span><div class="track"><div id="recoveryFill" class="fill"></div></div><b id="recoveryNum">0</b></div>
-    <div id="cash">CASH: $20</div>
-  </div>
-  <div id="help">WASD / arrows: move<br>Drag screen: look around<br>VR: left stick move, right stick turn<br>Trigger: interact<br>Walk to a tent to enter</div>
-  <div id="message"></div>
-  <div id="prompt">Walk toward a person or the tent encampment.</div>
-  <div id="controls">
-    <button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button>
-  </div>
-  <div id="actions">
-    <button class="action primary" id="interact">INTERACT</button>
-    <button class="action" id="tentBtn">ENTER TENT</button>
-  </div>
-</div>
-<div id="effect"></div>
-<div id="dialog"><h2 id="dialogTitle">Conversation</h2><p id="dialogText"></p><div class="dialogButtons" id="dialogButtons"></div></div>
-<div id="start">
- <div id="startCard">
-  <h1>THREE STRIKES:<br>LOS ANGELES</h1>
-  <p>You have left the rehabilitation center. Find food, water, shelter, work, and people who can help you rebuild. Your choices shape the road ahead.</p>
-  <p><b>New in this build:</b> encampment conversations, a drug-offer decision, temporary visual effects, tent privacy, and police line-of-sight detection.</p>
-  <button id="startBtn">ENTER THE CITY</button>
-  <small>Browser-based 3D prototype. This is not yet a full VR build. Game progress is saved on this device.</small>
- </div>
-</div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { VRButton } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/VRButton.js';
 
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91a9bd);scene.fog=new THREE.Fog(0x91a9bd,45,145);
-const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,220);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.xr.enabled=true;document.body.appendChild(renderer.domElement);
-const vrButton=VRButton.createButton(renderer);vrButton.style.position='fixed';vrButton.style.left='50%';vrButton.style.bottom='14px';vrButton.style.transform='translateX(-50%)';vrButton.style.zIndex='20';document.body.appendChild(vrButton);
-const xrControllers=[renderer.xr.getController(0),renderer.xr.getController(1)];
-xrControllers.forEach((c,i)=>{scene.add(c);c.addEventListener('selectstart',()=>{if(gameStarted)doInteract()})});
-scene.add(new THREE.HemisphereLight(0xdceaff,0x46505b,2.0));
-const sun=new THREE.DirectionalLight(0xffe2b5,2.1);sun.position.set(-25,42,22);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const asphalt=mat(0x343a40),sidewalk=mat(0x858585),concrete=mat(0xb9b2a5),brick=mat(0xb6a18d),dark=mat(0x202a34),white=mat(0xe7e5dc),green=mat(0x426b4b),skin=mat(0xb98565),blue=mat(0x243e69),red=mat(0xa52e2e);
-function box(x,y,z,sx,sy,sz,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
-function cyl(x,y,z,r,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
-function ground(x,z,sx,sz,m){return box(x,-.18,z,sx,.35,sz,m,false)}
-ground(0,0,100,100,green);ground(0,3,15,100,asphalt);ground(-10,3,5,100,sidewalk);ground(10,3,5,100,sidewalk);ground(0,-47,100,6,asphalt);
-for(let z=-43;z<45;z+=10)box(0,.015,z, .18,.025,4.2,white,false);
-for(let z=-42;z<44;z+=15){box(-20,7,z,11,14,10,brick);box(22,9,z,12,18,11,mat(0x8d9aa6));box(-29,4,z+4,7,8,9,mat(0x9b8e82));box(31,6,z+4,8,12,9,mat(0x887e78));}
-for(let i=0;i<10;i++){let z=-42+i*9;box(-9,2.8,z,.28,5,.28,dark);cyl(-9,5.8,z,1.5,2,green);box(9,2.8,z,.28,5,.28,dark);cyl(9,5.8,z,1.5,2,green);}
- // Rehab center at the starting end
-box(-17,2.5,27,15,5,8,concrete);box(-17,5.25,27,15,.3,8,white);box(-17,3.9,22.9,6,1.1,.15,blue); 
-const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const ctx=signCanvas.getContext('2d');ctx.fillStyle='#172d4a';ctx.fillRect(0,0,512,128);ctx.fillStyle='#fff';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText('REHABILITATION',256,78);const signTex=new THREE.CanvasTexture(signCanvas);const sign=new THREE.Mesh(new THREE.PlaneGeometry(6,1.5),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(-17,4,22.78);scene.add(sign);
-for(let x=-22;x<=-12;x+=5){box(x,1.4,22.8,1.5,2.7,.18,mat(0x46566a));}
- ground(-12,27,5,8,mat(0x9a958a));\n// Encampment lot and tents
-ground(18,-18,24,42,mat(0x777166));
-const tents=[];
-function makeTent(x,z,color){const g=new THREE.Group();const fabric=mat(color);const a=new THREE.Mesh(new THREE.ConeGeometry(2.3,2.5,4),fabric);a.rotation.y=Math.PI/4;a.position.y=1.25;a.scale.set(1.3,1,1.4);a.castShadow=true;g.add(a);const flap=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.1),mat(0x292c31));flap.position.set(0,.65,1.32);g.add(flap);g.position.set(x,0,z);scene.add(g);tents.push({x,z,group:g});return g}
-makeTent(13,-5,0x567c9b);makeTent(21,-12,0x9b6650);makeTent(14,-23,0x637d5d);makeTent(23,-30,0x8b7798);
-box(18,.5,-18,3,1,1.2,mat(0x775638));cyl(24,.7,-18,.7,1.4,mat(0x5c5d5f));box(15,.5,-34,2,1,1,mat(0x4b4d4f));
- // Police cruiser
-const police=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(4.2,1.15,2),white);body.position.y=.85;body.castShadow=true;police.add(body);
-const hood=new THREE.Mesh(new THREE.BoxGeometry(1.1,.45,2.02),blue);hood.position.set(1.15,1.35,0);police.add(hood);
-const roof=new THREE.Mesh(new THREE.BoxGeometry(1.8,.8,1.7),blue);roof.position.set(-.45,1.65,0);police.add(roof);
-for(const x of [-1.35,1.35])for(const z of [-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.25,16),dark);w.rotation.x=Math.PI/2;w.position.set(x,.48,z);police.add(w);}
-const bar=new THREE.Mesh(new THREE.BoxGeometry(1.1,.18,.35),red);bar.position.set(-.45,2.15,-.25);police.add(bar);const bar2=new THREE.Mesh(new THREE.BoxGeometry(1.1,.18,.35),blue);bar2.position.set(-.45,2.15,.25);police.add(bar2);police.position.set(5,0,-2);police.rotation.y=-.5;scene.add(police);
- // Character builder
-function person(x,z,shirt=blue){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,1.25,10),shirt);torso.position.y=1.15;torso.castShadow=true;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),skin);head.position.y=2.02;g.add(head);const legs=mat(0x343a46);for(const dx of [-.22,.22]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.85,8),legs);l.position.set(dx,.43,0);g.add(l)}g.position.set(x,0,z);scene.add(g);return g}
-const officer=person(7,-1,blue);
-const people=[
-  {obj:person(11,-3,mat(0x8c604c)),name:'Marcus',kind:'offer'},
- {obj:person(27,-16,mat(0x59785c)),name:'Tanya',kind:'support'},
- {obj:person(10,-36,mat(0x9a7b4d)),name:'Ray',kind:'work'}
-];
- // Floating labels make the people easier to spot.
-function addNameTag(target,label){
- const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
- x.fillStyle='rgba(7,13,22,.88)';x.beginPath();x.roundRect(4,4,248,56,12);x.fill();
- x.font='bold 28px Arial';x.textAlign='center';x.fillStyle='#ffffff';x.fillText(label,128,42);
- const tex=new THREE.CanvasTexture(c);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
- sprite.scale.set(3.2,.8,1);sprite.position.y=3.2;target.add(sprite);
+<body>
+
+<div id="menu">
+  <div class="panel">
+    <h1>THREE STRIKES</h1>
+    <h2>LOS ANGELES</h2>
+    <p>Explore the streets of Los Angeles.</p>
+    <p>Walk the neighborhood. Explore the city.</p>
+    <button id="startBtn" type="button">ENTER THE CITY</button>
+    <small>3D browser prototype | Meta Quest VR support</small>
+  </div>
+</div>
+
+<div id="hud">
+  <b>THREE STRIKES: LOS ANGELES</b><br>
+  Explore the neighborhood
+</div>
+
+<div id="controls">
+  <button class="ctrl" id="up">▲</button>
+  <button class="ctrl" id="down">▼</button>
+  <button class="ctrl" id="left">◀</button>
+  <button class="ctrl" id="right">▶</button>
+</div>
+
+<div id="look">Move: arrows / WASD<br>Look: drag screen</div>
+
+<script type="module">
+
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+import { VRButton } from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/VRButton.js';
+
+const $ = id => document.getElementById(id);
+
+let scene, camera, renderer;
+let started = false;
+let moveForward = false;
+let moveBackward = false;
+let moveLeft = false;
+let moveRight = false;
+
+let yaw = 0;
+let pitch = 0;
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+
+function material(color) {
+  return new THREE.MeshStandardMaterial({color});
 }
-people.forEach(p=>addNameTag(p.obj,p.name));
-addNameTag(officer,'POLICE');
- // Player
-const player=person(-2,14,mat(0x2f5d85));player.scale.set(.9,1,.9);
-const playerPos=player.position;let yaw=0,insideTent=false,usedRecently=false,weedUntil=0,policeAlert=0,gameStarted=false;
-let stats={hunger:80,thirst:80,energy:85,recovery:0,cash:20};let mission={water:false,meal:false,work:false,support:false};
-try{const saved=JSON.parse(localStorage.getItem('threeStrikesSave')||'null');if(saved){stats={...stats,...saved.stats};mission={...mission,...saved.mission}}}catch(e){}
-const $=id=>document.getElementById(id);
-function save(){try{localStorage.setItem('threeStrikesSave',JSON.stringify({stats,mission}))}catch(e){}}
-function clamp(v){return Math.max(0,Math.min(100,v))}
-function updateHud(){for(const k of ['hunger','thirst','energy','recovery']){$(k+'Fill').style.width=stats[k]+'%';$(k+'Num').textContent=Math.round(stats[k]);} $('cash').textContent='CASH: $'+stats.cash;$('location').textContent=insideTent?'INSIDE TENT':'OUTSIDE REHAB • TENT ENCAMPMENT';}
-function message(t){$('message').textContent=t;$('message').style.display='block';clearTimeout(message.timer);message.timer=setTimeout(()=>$('message').style.display='none',3000)}
-function openDialog(title,text,buttons){$('dialogTitle').textContent=title;$('dialogText').textContent=text;const wrap=$('dialogButtons');wrap.innerHTML='';for(const b of buttons){const el=document.createElement('button');el.textContent=b.label;if(b.secondary)el.className='secondary';el.onclick=()=>{closeDialog();b.action&&b.action()};wrap.appendChild(el)}$('dialog').style.display='block'}
-function closeDialog(){$('dialog').style.display='none'}
-function nearest(){let best=null,dist=1e9;for(const p of people){const d=playerPos.distanceTo(p.obj.position);if(d<dist){dist=d;best=p}}return dist<4?best:null}
-function nearestTent(){let best=null,dmin=1e9;for(const t of tents){const d=Math.hypot(playerPos.x-t.x,playerPos.z-t.z);if(d<4&&d<dmin){best=t;dmin=d}}return best}
-function doInteract(){if($('dialog').style.display==='block')return;const p=nearest();if(p){if(p.kind==='offer'){openDialog('Marcus has an offer','“You look like you could use an escape. I have some weed. Your call.” You can refuse and keep moving toward recovery, or choose to use it in this fictional game.',[
-{label:'TURN IT DOWN',action:()=>{stats.recovery=clamp(stats.recovery+8);message('You turn it down. Recovery progress +8.');updateHud();save()}},
-{label:'USE WEED',action:()=>{stats.energy=clamp(stats.energy-8);stats.recovery=clamp(stats.recovery-8);weedUntil=performance.now()+15000;usedRecently=true;message('The screen effect will fade in 15 seconds.');updateHud();save()}}
-])}else if(p.kind==='support'){openDialog('Tanya: Peer Support','“You do not have to figure everything out today. Want to sit with the group and talk?”',[
-{label:'TALK WITH HER',action:()=>{stats.recovery=clamp(stats.recovery+15);stats.energy=clamp(stats.energy+5);mission.support=true;message('Peer support completed. Recovery +15.');updateHud();save()}},
-{label:'MAYBE LATER',secondary:true,action:()=>message('Tanya nods. She will be here if you need support.')}
-])}else{openDialog('Ray: Day Work','“I heard a crew needs help unloading supplies. It is honest work. You in?”',[
-{label:'TAKE THE JOB',action:()=>{if(stats.energy<20){message('You are too tired for the shift. Rest first.')}else{stats.cash+=25;stats.energy=clamp(stats.energy-15);mission.work=true;message('Shift complete. You earned $25.');updateHud();save()}}},
-{label:'NOT TODAY',secondary:true,action:()=>message('Ray: No pressure. Check back later.')}
-])}return}
-const t=nearestTent();if(t){openDialog('Tent shelter','You step into the tent. The officer cannot see inside from the street. This is a gameplay privacy boundary, not a real-world guarantee.',[
-{label:'ENTER TENT',action:()=>{insideTent=true;player.visible=false;message('You are inside the tent. Police cannot see you here.');updateHud()}},
-{label:'STAY OUTSIDE',secondary:true}
-]);return}
-openDialog('What do you need?','Choose an activity nearby.',[
-{label:'GET WATER',action:()=>{stats.thirst=clamp(stats.thirst+25);mission.water=true;message('You found water. Thirst +25.');updateHud();save()}},
-{label:'BUY A MEAL ($5)',action:()=>{if(stats.cash>=5){stats.cash-=5;stats.hunger=clamp(stats.hunger+25);mission.meal=true;message('You bought a meal. Hunger +25.');}else message('You need $5 for a meal.');updateHud();save()}},
-{label:'REST (+ENERGY)',action:()=>{stats.energy=clamp(stats.energy+20);message('You rested and regained energy.');updateHud();save()}},
-{label:'CLOSE',secondary:true}
-])}
-function exitTent(){if(insideTent){insideTent=false;player.visible=true;message('You step back outside. Stay aware of your surroundings.');updateHud()}}
-$('interact').onclick=doInteract;$('tentBtn').onclick=()=>{if(insideTent)exitTent();else if(nearestTent())doInteract();else message('Move closer to one of the tents first.')};
- // Movement controls
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')doInteract();if(e.key==='Escape')closeDialog()});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const held={};function bindMove(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();held[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>held[key]=false))}
-bindMove('up','w');bindMove('down','s');bindMove('left','a');bindMove('right','d');
-let dragging=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging&&gameStarted){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
-function visibleToOfficer(){if(insideTent)return false;const officerPos=officer.position.clone();const toPlayer=playerPos.clone().sub(officerPos);const dist=toPlayer.length();if(dist>16)return false;toPlayer.normalize();const forward=new THREE.Vector3(0,0,1).applyQuaternion(officer.quaternion);return forward.dot(toPlayer)>.05}
-function policeCheck(){if(weedUntil>performance.now()&&!insideTent&&visibleToOfficer()){policeAlert+=1/60;if(policeAlert>1.8){policeAlert=0;openDialog('POLICE STOP','The officer saw you using outside and approaches. In this fictional scenario you are detained. Your cash and recovery progress take a hit.',[
-{label:'COOPERATE',action:()=>{stats.cash=Math.max(0,stats.cash-10);stats.recovery=clamp(stats.recovery-5);weedUntil=0;message('You were released with a warning. Cash -$10.');updateHud();save()}},
-{label:'END THE SCENE',secondary:true,action:()=>{weedUntil=0;message('The scene ends. You decide to seek support.');stats.recovery=clamp(stats.recovery+3);updateHud();save()}}
-])}}else policeAlert=0}
-const clock=new THREE.Clock();let elapsed=0;
-function animate(){const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
-if(gameStarted&&$('dialog').style.display!=='block'){
- const f=(keys.w||keys.arrowup||held.w?1:0)-(keys.s||keys.arrowdown||held.s?1:0);
- const side=(keys.d||keys.arrowright||held.d?1:0)-(keys.a||keys.arrowleft||held.a?1:0);
- if(f||side){const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(forward.z,0,-forward.x);const move=forward.multiplyScalar(f).add(right.multiplyScalar(side)).normalize();playerPos.addScaledVector(move,dt*5.2);player.rotation.y=Math.atan2(move.x,move.z);stats.energy=Math.max(0,stats.energy-dt*.035)}
- // Gentle survival drain
- if(Math.floor(elapsed)%35===0&&Math.floor(elapsed)!==animate.lastDrain){animate.lastDrain=Math.floor(elapsed);stats.hunger=clamp(stats.hunger-1);stats.thirst=clamp(stats.thirst-2);updateHud();save()}
- // Quest VR controller sticks: left stick moves, right stick turns.
- if(renderer.xr.isPresenting){
-   const session=renderer.xr.getSession();
-   if(session){
-     for(const source of session.inputSources){
-       if(!source.gamepad) continue;
-       const a=source.gamepad.axes;
-       if(source.handedness==='left' && a.length>=4){
-         const sx=Math.abs(a[2])>.12?a[2]:a[0], sz=Math.abs(a[3])>.12?a[3]:a[1];
-         const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
-         const right=new THREE.Vector3(forward.z,0,-forward.x);
-         const move=right.multiplyScalar(sx).add(forward.multiplyScalar(-sz));
-         if(move.lengthSq()>.02){move.normalize();playerPos.addScaledVector(move,dt*5.2);player.rotation.y=Math.atan2(move.x,move.z);}
-       }
-       if(source.handedness==='right' && a.length>=2 && Math.abs(a[2]||a[0])>.18){
-         yaw-=(a[2]||a[0])*dt*1.8;
-       }
-     }
-   }
- }
- policeCheck();
+
+function box(name,x,y,z,w,h,d,color) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),
+    material(color)
+  );
+  mesh.name = name;
+  mesh.position.set(x,y,z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
 }
-if(!renderer.xr.isPresenting){
- const target=new THREE.Vector3(playerPos.x-Math.sin(yaw)*9,5.4,playerPos.z-Math.cos(yaw)*9);camera.position.lerp(target,.09);camera.lookAt(playerPos.x,1.4,playerPos.z);
+
+function cylinder(x,y,z,radius,height,color) {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius,radius,height,12),
+    material(color)
+  );
+  mesh.position.set(x,y,z);
+  mesh.castShadow = true;
+  scene.add(mesh);
+  return mesh;
 }
-if(weedUntil>performance.now()){const left=(weedUntil-performance.now())/15000;const blur=2.2*left;$('effect').style.opacity=String(.3*left);$('effect').style.backdropFilter=`blur(${blur}px)`;camera.position.x+=Math.sin(elapsed*7)*.035*left;camera.position.y+=Math.sin(elapsed*5)*.025*left}else{$('effect').style.opacity='0';$('effect').style.backdropFilter='blur(0px)';if(weedUntil){weedUntil=0;message('Your vision clears.');}}
-const p=nearest(),t=nearestTent();$('prompt').textContent=p?`Press E or INTERACT to talk with ${p.name}`:t?(insideTent?'You are inside the tent. Press EXIT TENT when ready.':'Press INTERACT to enter the tent'):'Explore the encampment. Find people, shelter, and support.';
-$('tentBtn').textContent=insideTent?'EXIT TENT':'ENTER TENT';renderer.render(scene,camera)}
-renderer.setAnimationLoop(animate);
-$('startBtn').onclick=()=>{$('start').style.display='none';gameStarted=true;message('Welcome to the neighborhood. Your next choice is yours.');};
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-updateHud();
+
+function makeTree(x,z) {
+  cylinder(x,1.2,z,.25,2.4,0x654321);
+  const leaves = new THREE.Mesh(
+    new THREE.SphereGeometry(1.1,12,10),
+    material(0x27613b)
+  );
+  leaves.position.set(x,3,z);
+  scene.add(leaves);
+}
+
+function makeBuilding(x,z,w,h,d,color) {
+  box("Los Angeles building",x,h/2,z,w,h,d,color);
+
+  for(let y=2;y<h-1;y+=2.5) {
+    for(let xx=-w/2+1;xx<w/2-0.5;xx+=2.2) {
+      box("Window",x+xx,y,z-d/2-.04,1.1,1.2,.08,0x91b5c9);
+    }
+  }
+}
+
+function makeTent(x,z,color) {
+  const tent = new THREE.Mesh(
+    new THREE.ConeGeometry(2,2,4),
+    material(color)
+  );
+  tent.position.set(x,1,z);
+  tent.rotation.y=Math.PI/4;
+  tent.scale.set(1.2,1,1.2);
+  tent.castShadow=true;
+  scene.add(tent);
+
+  box("Tent entrance",x,0.55,z-1.01,.8,1,.08,0x292b2c);
+}
+
+function makePoliceCar(x,z) {
+  const car = new THREE.Group();
+
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4,.8,4.5),
+    material(0xe8e9ed)
+  );
+  body.position.y=.85;
+  car.add(body);
+
+  const top = new THREE.Mesh(
+    new THREE.BoxGeometry(2.1,.7,2.1),
+    material(0x26384e)
+  );
+  top.position.y=1.55;
+  car.add(top);
+
+  const stripe = new THREE.Mesh(
+    new THREE.BoxGeometry(2.43,.18,2.7),
+    material(0x172d4d)
+  );
+  stripe.position.y=1.05;
+  car.add(stripe);
+
+  for(let side of [-1,1]) {
+    for(let front of [-1,1]) {
+      const wheel = new THREE.Mesh(
+        new THREE.CylinderGeometry(.42,.42,.25,16),
+        material(0x151515)
+      );
+      wheel.rotation.z=Math.PI/2;
+      wheel.position.set(side*1.22,.48,front*1.45);
+      car.add(wheel);
+    }
+  }
+
+  const lights = new THREE.Mesh(
+    new THREE.BoxGeometry(.9,.15,.35),
+    material(0xff2525)
+  );
+  lights.position.y=2;
+  car.add(lights);
+
+  const blue = new THREE.Mesh(
+    new THREE.BoxGeometry(.4,.15,.35),
+    material(0x2255ff)
+  );
+  blue.position.set(.4,2,0);
+  car.add(blue);
+
+  car.position.set(x,0,z);
+  car.castShadow=true;
+  scene.add(car);
+}
+
+function makeOfficer(x,z) {
+  const body = cylinder(x,1,z,.35,1.2,0x172d4d);
+  cylinder(x,1.9,z,.24,.45,0xd7a77c);
+
+  const legs = box("Officer legs",x,.35,z,.65,.7,.4,0x172d4d);
+  box("Officer belt",x,1.1,z,.7,.12,.45,0x171717);
+
+  return body;
+}
+
+function createCity() {
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x8bb8d6);
+  scene.fog = new THREE.Fog(0x8bb8d6,45,160);
+
+  camera = new THREE.PerspectiveCamera(
+    75,window.innerWidth/window.innerHeight,.1,500
+  );
+  camera.position.set(0,2,12);
+
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
+  renderer.shadowMap.enabled=true;
+  renderer.xr.enabled=true;
+  document.body.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xffffff,0x555566,2));
+
+  const sun = new THREE.DirectionalLight(0xffffff,2);
+  sun.position.set(-30,60,30);
+  sun.castShadow=true;
+  scene.add(sun);
+
+  // Ground
+  box("Ground",0,-.2,0,100,.3,180,0x777b77);
+
+  // Main Los Angeles road
+  box("Main road",0,.01,0,12,.08,180,0x30343a);
+
+  // Road markings
+  for(let z=-85;z<90;z+=12) {
+    box("Road line",0,.07,z,.18,.03,5,0xf4d34d);
+  }
+
+  // Sidewalks
+  box("Left sidewalk",-8,.12,0,4,.25,180,0xa5a5a0);
+  box("Right sidewalk",8,.12,0,4,.25,180,0xa5a5a0);
+
+  // Neighborhood buildings
+  makeBuilding(-18,-12,13,14,15,0xb5a18d);
+  makeBuilding(-18,12,13,19,15,0xb9b5a9);
+  makeBuilding(18,-12,13,17,15,0xd0b18b);
+  makeBuilding(18,12,13,12,15,0xb5b0a3);
+
+  makeBuilding(-22,-45,18,24,18,0xa9a8a2);
+  makeBuilding(22,-45,18,20,18,0xc0aa91);
+  makeBuilding(-22,45,18,18,18,0xb8b1a5);
+  makeBuilding(22,45,18,26,18,0xa6a5a0);
+
+  // Rehabilitation center, safely beside the road
+  box("Rehab center",-17,2.2,35,13,4.4,10,0xd9d3c2);
+  box("Rehab roof",-17,4.5,35,13,.3,10,0x424c59);
+  box("Rehab sign",-17,4,29.85,7,1,.2,0x23496a);
+
+  // Tents on the right-side sidewalk area
+  makeTent(10,8,0x9a7950);
+  makeTent(12,15,0x5a7662);
+  makeTent(10,22,0x8a6047);
+  makeTent(13,29,0x747b83);
+
+  // Small camp supplies
+  box("Supplies",11,.5,11,1,.8,1,0x76543c);
+  cylinder(12,.3,20,.5,.5,0x393939);
+
+  // Police car and officer on the street edge
+  makePoliceCar(4,5);
+  makeOfficer(6.5,3);
+
+  // Street trees
+  for(let z=-65;z<80;z+=18) {
+    makeTree(-10,z);
+    makeTree(10,z);
+  }
+
+  // Distant city skyline
+  for(let i=0;i<12;i++) {
+    const x=(i%2===0?-1:1)*(30+Math.random()*20);
+    const z=-70+i*12;
+    const height=12+Math.random()*30;
+    box("Distant LA building",x,height/2,z,10,height,10,0x999da5);
+  }
+
+  // VR support
+  document.body.appendChild(VRButton.createButton(renderer));
+
+  window.addEventListener("resize",()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+}
+
+function startGame() {
+  if(started) return;
+
+  started=true;
+  $("menu").style.display="none";
+  $("hud").style.display="block";
+  $("controls").style.display="block";
+  $("look").style.display="block";
+
+  try {
+    createCity();
+    animate();
+  } catch(error) {
+    console.error(error);
+    started=false;
+    $("menu").style.display="flex";
+    alert("The game could not load. Check your internet connection and reload the page.");
+  }
+}
+
+$("startBtn").addEventListener("click",startGame);
+
+// Keyboard controls
+window.addEventListener("keydown",e=>{
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))
+    e.preventDefault();
+
+  if(e.key==="ArrowUp"||e.key.toLowerCase()==="w") moveForward=true;
+  if(e.key==="ArrowDown"||e.key.toLowerCase()==="s") moveBackward=true;
+  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a") moveLeft=true;
+  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d") moveRight=true;
+});
+
+window.addEventListener("keyup",e=>{
+  if(e.key==="ArrowUp"||e.key.toLowerCase()==="w") moveForward=false;
+  if(e.key==="ArrowDown"||e.key.toLowerCase()==="s") moveBackward=false;
+  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a") moveLeft=false;
+  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d") moveRight=false;
+});
+
+// On-screen movement controls
+function holdButton(id,on,off) {
+  const button=$(id);
+  button.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    on();
+  });
+  button.addEventListener("pointerup",off);
+  button.addEventListener("pointercancel",off);
+  button.addEventListener("lostpointercapture",off);
+}
+
+holdButton("up",()=>moveForward=true,()=>moveForward=false);
+holdButton("down",()=>moveBackward=true,()=>moveBackward=false);
+holdButton("left",()=>moveLeft=true,()=>moveLeft=false);
+holdButton("right",()=>moveRight=true,()=>moveRight=false);
+
+// Touch screen camera look
+document.addEventListener("pointerdown",e=>{
+  if(e.target.closest("#controls") || e.target.closest("#menu")) return;
+  dragging=true;
+  lastX=e.clientX;
+  lastY=e.clientY;
+});
+
+document.addEventListener("pointermove",e=>{
+  if(!dragging || !camera || renderer.xr.isPresenting) return;
+
+  const dx=e.clientX-lastX;
+  const dy=e.clientY-lastY;
+
+  yaw-=dx*.004;
+  pitch-=dy*.003;
+  pitch=THREE.MathUtils.clamp(pitch,-1.2,1.2);
+
+  lastX=e.clientX;
+  lastY=e.clientY;
+});
+
+document.addEventListener("pointerup",()=>dragging=false);
+document.addEventListener("pointercancel",()=>dragging=false);
+
+const direction=new THREE.Vector3();
+const forward=new THREE.Vector3();
+const side=new THREE.Vector3();
+
+function animate() {
+  renderer.setAnimationLoop(()=>{
+    if(!renderer.xr.isPresenting) {
+      camera.rotation.order="YXZ";
+      camera.rotation.y=yaw;
+      camera.rotation.x=pitch;
+
+      direction.set(0,0,0);
+
+      if(moveForward) direction.z-=1;
+      if(moveBackward) direction.z+=1;
+      if(moveLeft) direction.x-=1;
+      if(moveRight) direction.x+=1;
+
+      if(direction.length()>0) {
+        direction.normalize();
+        forward.set(-Math.sin(yaw),0,-Math.cos(yaw));
+        side.set(Math.cos(yaw),0,-Math.sin(yaw));
+
+        camera.position.addScaledVector(forward,direction.z*.14);
+        camera.position.addScaledVector(side,direction.x*.14);
+      }
+
+      camera.position.y=2;
+      camera.position.x=THREE.MathUtils.clamp(camera.position.x,-38,38);
+      camera.position.z=THREE.MathUtils.clamp(camera.position.z,-85,85);
+    }
+
+    renderer.render(scene,camera);
+  });
+}
+
 </script>
 </body>
 </html>
