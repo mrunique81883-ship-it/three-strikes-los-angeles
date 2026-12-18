@@ -1,114 +1,172 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>THREE STRIKES: LOS ANGELES</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THREE STRIKES: LOS ANGELES | 3D Prototype</title>
 <style>
-:root{color-scheme:dark;--blue:#183c67;--panel:#10233ddd;--gold:#f2c66d;--muted:#c7d2df}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#090f18;color:#fff;min-height:100vh}
-header{text-align:center;padding:24px 12px 12px;background:linear-gradient(#08101dcc,#08101d55)}
-h1{margin:0;font-size:clamp(28px,5vw,48px);letter-spacing:2px}header p{margin:8px 0;color:#d6e2f1;letter-spacing:2px}
-main{max-width:1100px;margin:0 auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:14px}
-.panel{background:var(--panel);border:1px solid #45658c;border-radius:16px;padding:18px;box-shadow:0 10px 30px #0006}
-.scene{min-height:380px;position:relative;overflow:hidden;background:linear-gradient(#293d55 0 43%,#d38a53 43% 47%,#303943 47% 100%);border-radius:12px;padding:18px}
-.skyline{position:absolute;bottom:42%;left:0;right:0;height:35%;display:flex;align-items:end;gap:5px;opacity:.9}
-.building{background:#17283b;border:2px solid #40536a;flex:1;min-width:18px}
-.street{position:absolute;bottom:0;left:0;right:0;height:42%;background:linear-gradient(90deg,#252b32,#3b4147,#252b32)}
-.street:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:4px dashed #e9d6a2}
-.sun{position:absolute;right:12%;top:10%;width:48px;height:48px;background:#ffd58b;border-radius:50%;box-shadow:0 0 45px #ffd58b88}
-.sceneText{position:relative;z-index:2;background:#071321b8;padding:12px;border-radius:10px;max-width:75%}
-.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
-button{border:0;border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer;background:#e8edf4;color:#13253a}
-button.primary{background:var(--gold);color:#201707}button:disabled{opacity:.4;cursor:not-allowed}
-.stat{margin:12px 0}.stathead{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}.bar{height:12px;background:#263548;border-radius:20px;overflow:hidden}.fill{height:100%;background:#64c58b;width:100%;transition:width .2s}.fill.warn{background:#e8b75b}.fill.low{background:#dc6a64}
-.log{height:170px;overflow:auto;background:#07132199;border-radius:10px;padding:10px;color:#dce7f4;font-size:14px;line-height:1.5}
-h2,h3{margin:0 0 12px}h3{font-size:17px}.muted{color:var(--muted);font-size:14px;line-height:1.5}.pill{display:inline-block;background:#243d5c;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px}
-.overlay{position:fixed;inset:0;background:#050a12dd;display:grid;place-items:center;padding:18px;z-index:5}
-.modal{max-width:520px;width:100%;background:#142c49;border:1px solid #6383aa;border-radius:18px;padding:24px;text-align:center}
-.hidden{display:none}.footer{text-align:center;color:#9aabba;font-size:12px;padding:18px}
-@media(max-width:760px){main{grid-template-columns:1fr}.scene{min-height:300px}.sceneText{max-width:100%}}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;font-family:Arial,sans-serif;color:#fff}
+  #game{position:fixed;inset:0}
+  #hud{position:fixed;top:12px;left:12px;z-index:3;background:#101923d9;border:1px solid #ffffff30;border-radius:12px;padding:12px 14px;max-width:280px;box-shadow:0 5px 20px #0008}
+  #hud strong{letter-spacing:1px;font-size:14px}
+  #hud small{display:block;color:#c8d6df;margin-top:5px;line-height:1.4}
+  #message{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:3;background:#101923e8;border:1px solid #ffffff35;border-radius:12px;padding:10px 14px;text-align:center;font-size:13px;max-width:90%;white-space:normal}
+  #controls{position:fixed;right:14px;bottom:65px;z-index:4;display:grid;grid-template-columns:52px 52px 52px;gap:5px}
+  .key{height:48px;border:1px solid #ffffff55;border-radius:12px;background:#172a3cdd;color:white;font-size:20px;font-weight:bold;touch-action:none}
+  .key:active{background:#3277a8}
+  #left{grid-column:1}#up{grid-column:2}#down{grid-column:2}#right{grid-column:3}
+  #help{position:fixed;right:12px;top:12px;z-index:3;background:#101923c9;padding:8px 10px;border-radius:9px;font-size:11px;color:#d8e5ed}
+  #loading{position:fixed;inset:0;display:grid;place-items:center;background:#101923;color:white;z-index:10;text-align:center;padding:24px}
+  #loading div{max-width:340px;line-height:1.5}
+  #loading b{font-size:22px;letter-spacing:1px}
 </style>
 </head>
 <body>
-<header><h1>THREE STRIKES</h1><p>LOS ANGELES</p><strong>YOUR SECOND CHANCE STARTS HERE</strong></header>
-<div id="intro" class="overlay">
- <div class="modal">
-  <h2>Welcome to Los Angeles</h2>
-  <p>You have been discharged from the rehabilitation center. Your next chapter starts now. Find safe places, meet people, look for honest work, and build a path back to recovery.</p>
-  <p class="muted">This is a fictional, early browser prototype. Your progress is saved on this device.</p>
-  <button class="primary" onclick="startGame()">START SURVIVAL</button>
- </div>
+<div id="game"></div>
+<div id="hud"><strong>THREE STRIKES: LOS ANGELES</strong><small>3D STREET PROTOTYPE<br>Chapter 1: A New Start<br><span id="status">Find your way down the block.</span></small></div>
+<div id="help">WASD / arrow keys to move · drag screen to look</div>
+<div id="controls">
+  <button class="key" id="up">▲</button>
+  <button class="key" id="left">◀</button>
+  <button class="key" id="down">▼</button>
+  <button class="key" id="right">▶</button>
 </div>
-<main>
- <section class="panel">
-  <h2 id="locationTitle">Outside the Rehabilitation Center</h2>
-  <div class="scene">
-   <div class="sun"></div>
-   <div class="skyline" id="skyline"></div><div class="street"></div>
-   <div class="sceneText"><strong id="sceneHeading">A new beginning</strong><p id="sceneDescription">The city stretches ahead. You need a plan for today.</p><span class="pill" id="weather">Los Angeles • Afternoon</span></div>
-  </div>
-  <div class="actions" id="locationActions"></div>
-  <div class="actions">
-   <button onclick="travel('downtown')">Downtown</button>
-   <button onclick="travel('shelter')">Community Shelter</button>
-   <button onclick="travel('park')">City Park</button>
-   <button onclick="travel('rehab')">Recovery Center</button>
-  </div>
- </section>
- <aside class="panel">
-  <h2>Player Status</h2>
-  <div><span class="pill" id="status">Discharged</span><span class="pill" id="cash">$0</span><span class="pill" id="strikes">Strikes: 3/3</span></div>
-  <div class="stat"><div class="stathead"><b>Hunger</b><span id="hungerNum">75%</span></div><div class="bar"><div class="fill" id="hungerBar"></div></div></div>
-  <div class="stat"><div class="stathead"><b>Thirst</b><span id="thirstNum">75%</span></div><div class="bar"><div class="fill" id="thirstBar"></div></div></div>
-  <div class="stat"><div class="stathead"><b>Energy</b><span id="energyNum">80%</span></div><div class="bar"><div class="fill" id="energyBar"></div></div></div>
-  <h3>Today's goals</h3><p class="muted" id="goals">Find water, get a meal, and ask about work.</p>
-  <h3>What's happening</h3><div class="log" id="log">You step outside the rehabilitation center. The city is waiting.</div>
-  <div class="actions"><button onclick="saveGame()">Save</button><button onclick="resetGame()">Restart demo</button></div>
- </aside>
-</main>
-<div class="footer">Prototype 0.2 • Built as the first playable web step toward THREE STRIKES: LOS ANGELES</div>
-<script>
-const defaults={location:'rehabExit',cash:0,hunger:75,thirst:75,energy:80,worked:false,meal:false,water:false,cleanDays:0,intake:false,started:false};
-let game={...defaults,...JSON.parse(localStorage.getItem('threeStrikesSave')||'{}')};
-const places={
- rehabExit:{title:'Outside the Rehabilitation Center',heading:'A new beginning',desc:'You have been discharged. A bus rolls past as the city stretches ahead.'},
- downtown:{title:'Downtown Los Angeles',heading:'Downtown',desc:'Busy sidewalks, office buildings, small businesses, and people heading in every direction.'},
- shelter:{title:'Community Shelter',heading:'A place to catch your breath',desc:'A staff member explains that beds depend on availability. Ask about services and support.'},
- park:{title:'MacArthur Park',heading:'City Park',desc:'People cross the paths and sit beneath the trees. Take a moment, but keep an eye on your needs.'},
- rehab:{title:'Recovery Center Intake',heading:'A possible second chance',desc:'A counselor explains the intake process. You can ask about support and a recovery plan.'}
-};
-function log(s){let el=document.getElementById('log');el.innerHTML=s+'<br>'+el.innerHTML}
-function startGame(){game.started=true;document.getElementById('intro').classList.add('hidden');render();saveGame()}
-function saveGame(){localStorage.setItem('threeStrikesSave',JSON.stringify(game));log('Progress saved on this device.')}
-function resetGame(){if(confirm('Restart this demo from the beginning?')){game={...defaults,started:true};saveGame();render();log('A fresh demo has started.')}}
-function travel(place){game.location=place;tick(4);render();log('You traveled to '+places[place].title+'.')}
-function tick(n=5){game.hunger=Math.max(0,game.hunger-n);game.thirst=Math.max(0,game.thirst-n);game.energy=Math.max(0,game.energy-Math.ceil(n/2))}
-function act(action){
- if(action==='water'){game.thirst=Math.min(100,game.thirst+35);game.water=true;log('You filled your water bottle at the community station.')}
- if(action==='meal'){if(game.cash<5){log('A meal costs $5. Ask about a job first, or visit the shelter meal desk.');return}game.cash-=5;game.hunger=Math.min(100,game.hunger+35);game.meal=true;log('You bought a filling meal for $5.')}
- if(action==='shelterMeal'){game.hunger=Math.min(100,game.hunger+25);game.meal=true;log('The shelter provided a community meal.')}
- if(action==='work'){if(game.energy<20){log('You are too exhausted to take a shift. Rest first.');return}game.cash+=25;game.worked=true;game.energy=Math.max(0,game.energy-20);tick(5);log('You completed a short neighborhood cleanup shift and earned $25.')}
- if(action==='rest'){game.energy=Math.min(100,game.energy+45);game.thirst=Math.max(0,game.thirst-3);log('You rested in a safe public area. Energy restored.')}
- if(action==='support'){game.cleanDays++;log('You met with a peer support volunteer. One more step toward rebuilding stability.')}
- if(action==='intake'){if(game.cleanDays<1){log('The counselor recommends starting with a peer support meeting and making a recovery plan.');return}game.intake=true;game.status='Intake started';log('You completed the first intake conversation. The counselor schedules the next assessment.')}
- render();saveGame()
+<div id="message">Walk around the block. This is your first 3D build.</div>
+<div id="loading"><div><b>THREE STRIKES: LOS ANGELES</b><br>Loading your 3D city...<br><small>If this screen stays here, check your internet connection and refresh.</small></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const container=document.getElementById('game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bc2d8);
+scene.fog=new THREE.Fog(0x9bc2d8,45,145);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xd9efff,0x6d6255,2.0));
+const sun=new THREE.DirectionalLight(0xffedcf,2.1);
+sun.position.set(-25,45,22);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;
+scene.add(sun);
+
+const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
+const asphalt=mat(0x30383e),sidewalk=mat(0xb7b1a4),white=mat(0xf0eee4),yellow=mat(0xe7bd45);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x65735d));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+function box(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+
+// Wide road and sidewalks
+box(22,.12,150,0,0,0,asphalt);
+box(5,.24,150,-13,.05,0,sidewalk);box(5,.24,150,13,.05,0,sidewalk);
+for(let z=-70;z<75;z+=9){box(.16,.025,4,0,.075,z,yellow)}
+for(let side of [-1,1]){
+  for(let z=-66;z<70;z+=22){
+    box(1.0,4.5,1.0,side*17,2.35,z,mat(0x594b3d));
+    const crown=new THREE.Mesh(new THREE.SphereGeometry(2.7,10,8),mat(0x426b48));crown.position.set(side*17,6.1,z);crown.castShadow=true;scene.add(crown);
+  }
 }
-function render(){
- let p=places[game.location];document.getElementById('locationTitle').textContent=p.title;document.getElementById('sceneHeading').textContent=p.heading;document.getElementById('sceneDescription').textContent=p.desc;
- document.getElementById('cash').textContent='$'+game.cash;document.getElementById('strikes').textContent='Strikes: 3/3';document.getElementById('status').textContent=game.intake?'Intake started':'Discharged';
- [['hunger',game.hunger],['thirst',game.thirst],['energy',game.energy]].forEach(([k,v])=>{document.getElementById(k+'Num').textContent=v+'%';let b=document.getElementById(k+'Bar');b.style.width=v+'%';b.className='fill'+(v<25?' low':v<50?' warn':'')});
- document.getElementById('goals').textContent=(game.water?'Water ✓':'Find water')+' • '+(game.meal?'Meal ✓':'Find a meal')+' • '+(game.worked?'Work ✓':'Find honest work')+' • Support meetings: '+game.cleanDays;
- let a=[];
- if(game.location==='rehabExit'||game.location==='downtown'){a=[['Get water','water'],['Ask about day work','work'],['Rest','rest']]}
- if(game.location==='shelter'){a=[['Get water','water'],['Community meal','shelterMeal'],['Ask about recovery support','support'],['Rest','rest']]}
- if(game.location==='park'){a=[['Get water','water'],['Rest','rest'],['Peer support check-in','support']]}
- if(game.location==='rehab'){a=[['Talk to intake counselor','intake'],['Peer support meeting','support']]}
- document.getElementById('locationActions').innerHTML=a.map(([label,id])=>`<button class="primary" onclick="act('${id}')">${label}</button>`).join('');
- const skyline=document.getElementById('skyline');if(!skyline.children.length){for(let i=0;i<14;i++){let b=document.createElement('div');b.className='building';b.style.height=(35+Math.random()*65)+'%';skyline.appendChild(b)}}
- if(!game.started)document.getElementById('intro').classList.remove('hidden');
+// City buildings with window grids
+const buildingColors=[0xb9a28a,0x8c9ca4,0xc6c0b4,0x9b8779,0x71828c,0xd0b99b];
+for(let side of [-1,1]){
+  for(let i=0;i<7;i++){
+    const z=-60+i*20+(Math.random()*3);
+    const w=10+Math.random()*5,h=10+Math.random()*23,d=13+Math.random()*5,x=side*(25+w/2);
+    const body=box(w,h,d,x,h/2,z,mat(buildingColors[(i+(side===1?2:0))%buildingColors.length]));
+    // facade bands and simple windows
+    const rows=Math.max(2,Math.floor(h/3));
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<3;c++){
+        const wx=x+(c-1)*w*.27;
+        const win=box(1.35,1.65,.12,wx,2.2+r*2.8,z-d/2-.08,mat(0x456477));
+        win.material.metalness=.15;
+      }
+    }
+    box(w+.3,.5,d+.3,x,h+.25,z,mat(0x514c49));
+  }
 }
-render();if(game.started)document.getElementById('intro').classList.add('hidden');
+// Distant skyline
+for(let i=0;i<18;i++){
+ const x=(Math.random()-.5)*100,z=-95-Math.random()*30,h=18+Math.random()*40,w=5+Math.random()*9;
+ box(w,h,7,x,h/2,z,mat(0x778c99));
+}
+
+// Rehab center on one side street frontage
+box(16,7,10,-31,3.5,5,mat(0xd8d0bd));
+box(16.4,.6,10.4,-31,7,5,mat(0x8d4b3d));
+box(5,2.4,.2,-31,1.3,-.12,mat(0x344d5d));
+box(5.5,.5,.25,-31,3,-.1,mat(0x293e4c));
+const sign=box(8,.9,.25,-31,5.4,-.13,mat(0x24495b));
+function textSprite(text){
+ const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
+ ctx.fillStyle='#24495b';ctx.fillRect(0,0,512,128);ctx.fillStyle='white';ctx.font='bold 44px Arial';ctx.textAlign='center';ctx.fillText(text,256,80);
+ const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:false}));
+ sp.position.set(-31,5.4,-.0);sp.scale.set(8,2,1);scene.add(sp);
+}
+textSprite('REHABILITATION');
+
+// Parked cars
+function car(x,z,color){
+ const body=box(3.1,1.1,5.8,x,.85,z,mat(color));
+ box(2.5,.85,2.8,x,1.7,z-.2,mat(0x8fb0bd));
+ for(let dx of [-1.45,1.45])for(let dz of [-1.8,1.8]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,12),mat(0x17191b));wheel.rotation.z=Math.PI/2;wheel.position.set(x+dx,.48,z+dz);scene.add(wheel);
+ }
+}
+car(-7,-12,0x9b3930);car(7,18,0xd6d8d2);car(-7,43,0x315b83);
+
+// Player character, simple but visible 3D person
+const player=new THREE.Group();scene.add(player);
+const skin=mat(0x9a684d),shirt=mat(0x263e58),pants=mat(0x252a31),shoe=mat(0x17191b);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),skin);head.position.y=2.55;head.castShadow=true;player.add(head);
+const leg1=box(.28,.85,.32,0,0,0,pants),leg2=box(.28,.85,.32,0,0,0,pants);
+leg1.position.set(-.22,.55,0);leg2.position.set(.22,.55,0);player.add(leg1,leg2);
+const arm1=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.75,3,7),skin);arm1.position.set(-.62,1.55,0);arm1.rotation.z=-.12;player.add(arm1);
+const arm2=arm1.clone();arm2.position.x=.62;arm2.rotation.z=.12;player.add(arm2);
+player.position.set(-31,0,14);
+
+// Camera and movement
+let yaw=0,move={forward:false,back:false,left:false,right:false},dragging=false,lastX=0;
+const keys={KeyW:'forward',ArrowUp:'forward',KeyS:'back',ArrowDown:'back',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
+addEventListener('keydown',e=>{if(keys[e.code]){move[keys[e.code]]=true;e.preventDefault()}});
+addEventListener('keyup',e=>{if(keys[e.code])move[keys[e.code]]=false});
+function bindButton(id,key){
+ const el=document.getElementById(id);
+ const on=e=>{e.preventDefault();move[key]=true};
+ const off=e=>{e.preventDefault();move[key]=false};
+ el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off);
+}
+bindButton('up','forward');bindButton('down','back');bindButton('left','left');bindButton('right','right');
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.004;lastX=e.clientX}});
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ let f=(move.forward?1:0)-(move.back?1:0),s=(move.right?1:0)-(move.left?1:0);
+ if(f||s){
+  const angle=Math.atan2(s,f)+yaw;
+  player.position.x+=Math.sin(angle)*dt*7;
+  player.position.z+=Math.cos(angle)*dt*7;
+  player.rotation.y=angle;
+  leg1.rotation.x=Math.sin(performance.now()*.012)*.55;leg2.rotation.x=-leg1.rotation.x;
+  document.getElementById('status').textContent='Exploring the neighborhood...';
+ }else{leg1.rotation.x=0;leg2.rotation.x=0}
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-38,38);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-72,72);
+ const target=new THREE.Vector3(player.position.x,2.1,player.position.z);
+ const behind=new THREE.Vector3(0,5, -9).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+ camera.position.lerp(target.clone().add(behind),1-Math.pow(.001,dt));
+ camera.lookAt(target);
+ renderer.render(scene,camera);
+}
+animate();
+document.getElementById('loading').style.display='none';
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body>
 </html>
