@@ -352,15 +352,43 @@ tentSetup=function(){
  say('Tent set up. Find food, search dumpsters and keep an eye on police warnings.');save();hud();
 };
 window.fight=()=>{
- if(fightCooldown>0){say('Catch your breath before swinging again.');return}
- if(S.energy<5){say('You are too exhausted to fight.');return}
- fightCooldown=1.2;S.energy=Math.max(0,S.energy-5);
- const enemy=npcs.find(n=>n.kind==='resident'&&n.g.position.distanceTo(rig.position)<3.4);
- if(enemy){
-  const hit=Math.random()<.72;
-  if(hit){say('You shoved the aggressive street resident away and escaped.');enemy.g.position.x=enemy.home.x+5;S.health=Math.max(1,S.health-2)}
-  else{S.health=Math.max(1,S.health-12);say('You missed. You took a hit. Back away and recover.')}
- }else say('No one is close enough to fight. Keep distance and use the movement controls to escape.');
+ if(fightCooldown>0){say('You are winded. Wait a moment before your next move.');return}
+ if(S.energy<5){say('You are too exhausted to defend yourself. Find somewhere safe to rest.');return}
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const candidates=npcs.filter(n=>n.kind==='resident').map(n=>({n,d:n.g.position.distanceTo(rig.position)}))
+  .filter(v=>v.d<4.8).sort((a,b)=>a.d-b.d);
+ const target=candidates.find(v=>{
+  const toward=v.n.g.position.clone().sub(rig.position).setY(0).normalize();
+  return toward.dot(forward)>.05;
+ })||candidates[0];
+ if(!target){say('Nobody is close enough. Move toward the person you want to confront first.');return}
+ const enemy=target.n;
+ fightCooldown=1.05;S.energy=Math.max(0,S.energy-7);
+ const roll=Math.random();
+ if(roll<.48){
+  const damage=8+Math.floor(Math.random()*9);
+  S.health=Math.max(1,S.health-damage);
+  const away=rig.position.clone().sub(enemy.g.position).setY(0).normalize();
+  rig.position.add(away.multiplyScalar(.65));
+  say('They swung back and caught you. You lost '+damage+' health. Create some distance!');
+ }else if(roll<.82){
+  const damage=10+Math.floor(Math.random()*13);
+  enemy.hp=(enemy.hp??100)-damage;
+  enemy.g.position.add(forward.clone().multiplyScalar(-.8));
+  enemy.g.rotation.y+=.22;
+  say('You landed a punch for '+damage+' damage. They staggered backward. Keep moving!');
+ }else{
+  const damage=18+Math.floor(Math.random()*13);
+  enemy.hp=(enemy.hp??100)-damage;
+  enemy.g.position.add(forward.clone().multiplyScalar(-1.25));
+  enemy.g.rotation.y+=.4;
+  S.health=Math.min(100,S.health+2);
+  say('Solid hit! '+damage+' damage. The other person is backing off.');
+ }
+ if(enemy.hp!==undefined&&enemy.hp<=0){
+  enemy.hp=0;enemy.g.position.copy(enemy.home);enemy.hp=100;
+  say('The fight is over. They backed away and you can leave safely.');
+ }
  save();hud();
 };
 window.checkStatus=()=>{
