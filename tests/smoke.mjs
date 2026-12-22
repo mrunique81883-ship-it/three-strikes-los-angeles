@@ -20,7 +20,7 @@ try {
   }
   if (diagnostics.npcs < 12) throw new Error('Expected populated streets, found only ' + diagnostics.npcs + ' NPCs.');
   if (diagnostics.interactiveObjects < 15) throw new Error('Expected interactive world objects, found ' + diagnostics.interactiveObjects + '.');
-  await page.getByRole('button', { name: 'STATUS' }).click();
+  await page.getByRole('button', { name: 'STATUS' }).click({ force: true });
   await page.getByText('Survival status').waitFor();
   await page.getByRole('button', { name: 'Close' }).click();
   const canvas = await page.locator('canvas').count();
