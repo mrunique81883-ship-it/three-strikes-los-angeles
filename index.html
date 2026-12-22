@@ -98,4 +98,124 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCa
 for(let [id,k] of [['up','f'],['down','b'],['left','l'],['right','r']]){let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();move[k]=1;el.setPointerCapture(e.pointerId)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>move[k]=0)}
 document.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.target.closest('#panel')||e.target.closest('#menu'))return;drag=true;lx=e.clientX;ly=e.clientY});document.addEventListener('pointermove',e=>{if(!drag||!camera||renderer.xr.isPresenting)return;yaw-=(e.clientX-lx)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-ly)*.003,-1.1,1.1);lx=e.clientX;ly=e.clientY});document.addEventListener('pointerup',()=>drag=false);document.addEventListener('pointercancel',()=>drag=false);
 addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
+
+/* THREE STRIKES gameplay expansion */
+let playerTent=null, fightCooldown=0, policeClock=0, lastTrigger=false, companion=null, companionClock=0;
+const oldUpdate=update, oldStart=start, oldAct=act;
+function makePlayerTent(){
+ if(playerTent)scene.remove(playerTent);
+ playerTent=new THREE.Group();
+ const fabric=new THREE.MeshStandardMaterial({color:0x9a6845,roughness:1});
+ const a=new THREE.Mesh(new THREE.ConeGeometry(1.7,1.8,4),fabric);a.rotation.y=Math.PI/4;a.scale.set(1.3,1,1);a.position.y=.9;playerTent.add(a);
+ const bed=new THREE.Mesh(new THREE.BoxGeometry(1.1,.18,1.7),mat(0x394b5b));bed.position.set(0,.12,1.25);playerTent.add(bed);
+ playerTent.position.set(S.tentX,0,S.tentZ);scene.add(playerTent);
+}
+function ensureCompanion(){
+ const p=npcs.find(n=>n.kind==='girlfriend');
+ if(p)companion=p.g;
+}
+function setCompanionFollow(dt){
+ if(!companion||!S.partnerHere)return;
+ companionClock+=dt;
+ const target=new THREE.Vector3(rig.position.x+Math.sin(yaw)*2,0,rig.position.z+Math.cos(yaw)*2);
+ companion.position.lerp(target,Math.min(.035,dt*.8));
+ companion.lookAt(rig.position.x,0,rig.position.z);
+}
+function arrest(reason){
+ if(S.arrestDays>0)return;
+ S.arrestDays=5;S.tent=false;S.warning=0;
+ if(playerTent){scene.remove(playerTent);playerTent=null}
+ S.mission='In custody: pay $250 bail or serve five in-game days.';
+ panel('<h2>Arrested</h2><p>'+reason+'</p><p>You can pay $250 bail or serve five in-game days.</p><button onclick="window.bail()">Pay $250 bail</button><button onclick="window.serve()">Serve 5 days</button>');
+ save();hud();
+}
+update=function(dt){
+ oldUpdate(dt);
+ if(!S||!renderer)return;
+ if(S.tent&&!playerTent)makePlayerTent();
+ if(!S.tent&&playerTent){scene.remove(playerTent);playerTent=null}
+ if(renderer.xr.isPresenting){
+  rig.rotation.y=yaw;
+  const session=renderer.xr.getSession();
+  for(const src of session.inputSources){
+   if(!src.gamepad)continue;
+   const pressed=!!(src.gamepad.buttons[0]&&src.gamepad.buttons[0].pressed);
+   if(src.handedness==='right'&&pressed&&!lastTrigger&&near)act(near);
+   if(src.handedness==='right')lastTrigger=pressed;
+  }
+ }
+ setCompanionFollow(dt);
+ fightCooldown=Math.max(0,fightCooldown-dt);
+ policeClock+=dt;
+ if(S.tent&&S.hour>=20&&S.hour<23&&Math.hypot(rig.position.x-S.tentX,rig.position.z-S.tentZ)<7&&policeClock>28){
+  policeClock=0;S.warning++;
+  if(S.warning<3)say('Police warning '+S.warning+'/2. Pack or move your tent before another warning.');
+  else arrest('You received three warnings for leaving your tent in the restricted area.');
+  save();hud();
+ }
+ if(S.health<=0&&S.arrestDays===0){S.health=25;S.energy=10;S.hunger=15;say('You collapsed from exhaustion. You woke up nearby with low energy.');save();hud()}
+};
+act=function(o){
+ if(!o)return;
+ if(o.userData.kind==='tent'){
+  panel('<h2>Your tent</h2><p>Police warnings: '+S.warning+'/2. Your tent must be moved after warnings.</p><button onclick="window.packTent()">Pack tent</button><button onclick="window.moveTent()">Move tent nearby</button><button onclick="window.sleep()">Sleep</button><button class="secondary" onclick="window.closePanel()">Close</button>');
+ }else oldAct(o);
+};
+window.moveTent=()=>{
+ if(!S.tent){say('Set up your tent first.');closePanel();return}
+ S.tentX=THREE.MathUtils.clamp(rig.position.x+Math.sin(yaw)*3,-43,43);
+ S.tentZ=THREE.MathUtils.clamp(rig.position.z-Math.cos(yaw)*3,-88,88);
+ S.warning=0;makePlayerTent();say('Tent moved. Your warning count is reset.');save();hud();closePanel();
+};
+tentSetup=function(){
+ if(S.tent){say('Your tent is already set up. Use the tent interaction to move or pack it.');return}
+ S.tent=true;S.tentX=rig.position.x+2;S.tentZ=rig.position.z+2;S.warning=0;
+ makePlayerTent();S.mission='Keep your tent safe. Move it if police issue warnings.';
+ say('Tent set up. Find food, search dumpsters and keep an eye on police warnings.');save();hud();
+};
+window.fight=()=>{
+ if(fightCooldown>0){say('Catch your breath before swinging again.');return}
+ if(S.energy<5){say('You are too exhausted to fight.');return}
+ fightCooldown=1.2;S.energy=Math.max(0,S.energy-5);
+ const enemy=npcs.find(n=>n.kind==='resident'&&n.g.position.distanceTo(rig.position)<3.4);
+ if(enemy){
+  const hit=Math.random()<.72;
+  if(hit){say('You shoved the aggressive street resident away and escaped.');enemy.g.position.x=enemy.home.x+5;S.health=Math.max(1,S.health-2)}
+  else{S.health=Math.max(1,S.health-12);say('You missed. You took a hit. Back away and recover.')}
+ }else say('No one is close enough to fight. Keep distance and use the movement controls to escape.');
+ save();hud();
+};
+window.checkStatus=()=>{
+ panel('<h2>Survival status</h2><p>Health: '+Math.round(S.health)+'% · Hunger: '+Math.round(S.hunger)+'% · Energy: '+Math.round(S.energy)+'%</p><p>Cash: </body></html>+S.cash+' · Food: '+S.food+' · Water: '+S.water+'</p><p>Recovery sessions: '+S.recovery+'/3 · Girlfriend trust: '+S.trust+'/100</p><p>Electronics sold: '+S.sold+' · Items carried: '+S.inventory.length+'</p><p>Visited stations: '+Object.keys(S.visited||{}).join(', ')+'</p><button class="secondary" onclick="window.closePanel()">Close</button>');
+};
+window.restAnywhere=()=>{
+ if(S.energy>=95){say('You are already rested.');return}
+ S.energy=Math.min(100,S.energy+20);S.hour=(S.hour+1)%24;S.hunger=Math.max(0,S.hunger-4);
+ say('You took a short rest. Stay alert on the street.');save();hud();
+};
+window.resetGame=()=>{
+ if(!confirm('Start a new game? This erases the saved progress on this browser.'))return;
+ localStorage.removeItem('threeStrikesSave');location.reload();
+};
+function addActionButton(id,label,fn,css){
+ if($(id))return;const b=document.createElement('button');b.id=id;b.textContent=label;b.onclick=fn;
+ b.style.cssText=css;document.body.appendChild(b);
+}
+start=function(){
+ oldStart();
+ if(!started||!renderer||!scene)return;
+ ensureCompanion();
+ addActionButton('fightbtn','FIGHT / ESCAPE',()=>window.fight(),'position:fixed;right:12px;bottom:16px;z-index:8;background:#a94737;color:white;padding:13px 14px');
+ addActionButton('statusbtn','STATUS',()=>window.checkStatus(),'position:fixed;right:12px;top:12px;z-index:8;background:#263b50;color:white;padding:10px 13px');
+ addActionButton('restbtn','REST',()=>window.restAnywhere(),'position:fixed;right:12px;bottom:70px;z-index:8;background:#31485e;color:white;padding:11px 14px');
+ hud();
+};
+const originalHud=hud;
+hud=function(){
+ if(!S)return;
+ originalHud();
+ const p=$('hud');
+ p.innerHTML+='<br>Recovery: '+S.recovery+'/3 · Trust: '+S.trust+'/100';
+};
+
 </script></body></html>
