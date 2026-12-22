@@ -258,7 +258,7 @@ function nearest(){if(!camera||!rig)return;const origin=new THREE.Vector3(),dir=
 function update(dt){if(renderer.xr.isPresenting){let session=renderer.xr.getSession();for(let src of session.inputSources){if(!src.gamepad)continue;let a=src.gamepad.axes;if(src.handedness==='left'){let x=a.length>3?a[2]:a[0],z=a.length>3?a[3]:a[1];let v=new THREE.Vector3(x,0,z).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);rig.position.addScaledVector(v,dt*5)}if(src.handedness==='right'){let x=a.length>3?a[2]:a[0];yaw-=x*dt*2}}}
  else{let f=(keys.w||keys.arrowup||move.f?1:0)-(keys.s||keys.arrowdown||move.b?1:0),s=(keys.d||keys.arrowright||move.r?1:0)-(keys.a||keys.arrowleft||move.l?1:0);let v=new THREE.Vector3(s,0,-f);if(v.length())v.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);rig.position.addScaledVector(v,dt*5);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
  rig.position.x=THREE.MathUtils.clamp(rig.position.x,-48,48);rig.position.z=THREE.MathUtils.clamp(rig.position.z,-92,92);
- for(let n of npcs){n.phase+=dt*.45;n.walk+=dt*3.2;n.g.position.x=n.home.x+Math.sin(n.phase)*1.4;n.g.position.z=n.home.z+Math.cos(n.phase*.7)*1.1;n.g.position.y=Math.abs(Math.sin(n.walk))*0.025;if(n.legs&&n.legs.length===2){n.legs[0].rotation.x=Math.sin(n.walk)*.22;n.legs[1].rotation.x=-Math.sin(n.walk)*.22}}
+ for(let n of npcs){n.phase+=dt*.45;n.walk+=dt*3.2;n.g.position.x=n.home.x+Math.sin(n.phase)*1.4+(n.fightOffset?.x||0);n.g.position.z=n.home.z+Math.cos(n.phase*.7)*1.1+(n.fightOffset?.z||0);if(n.fightOffset){n.fightOffset.x*=Math.max(0,1-dt*2.2);n.fightOffset.z*=Math.max(0,1-dt*2.2);if(Math.abs(n.fightOffset.x)+Math.abs(n.fightOffset.z)<.025)n.fightOffset=null}n.g.position.y=Math.abs(Math.sin(n.walk))*0.025;if(n.legs&&n.legs.length===2){n.legs[0].rotation.x=Math.sin(n.walk)*.22;n.legs[1].rotation.x=-Math.sin(n.walk)*.22}}
  S.minute+=dt*3.5;if(S.minute>=60){S.minute-=60;S.hour++;S.hunger=Math.max(0,S.hunger-.8);S.energy=Math.max(0,S.energy-.45);if(S.hour>=24){S.hour=0;S.day++}if(S.hunger<=0)S.health=Math.max(0,S.health-.4);hud();save()}
  if(S.tent&&S.hour>=20&&S.hour<23&&Math.hypot(rig.position.x-S.tentX,rig.position.z-S.tentZ)<7){if(Math.random()<dt*.015){S.warning++;say('Police warning '+S.warning+'/2: move your tent.');if(S.warning>=3){S.arrestDays=5;S.tent=false;S.warning=0;panel('<h2>Arrested</h2><p>You were arrested after repeated tent warnings. Serve 5 in-game days or pay $250 bail.</p><button onclick="window.bail()">Pay $250 bail</button><button onclick="window.serve()">Serve 5 days</button>')}}}
 }
@@ -374,13 +374,13 @@ window.fight=()=>{
  }else if(roll<.82){
   const damage=10+Math.floor(Math.random()*13);
   enemy.hp=(enemy.hp??100)-damage;
-  enemy.g.position.add(forward.clone().multiplyScalar(-.8));
+  enemy.fightOffset={x:forward.x*-.8,z:forward.z*-.8};
   enemy.g.rotation.y+=.22;
   say('You landed a punch for '+damage+' damage. They staggered backward. Keep moving!');
  }else{
   const damage=18+Math.floor(Math.random()*13);
   enemy.hp=(enemy.hp??100)-damage;
-  enemy.g.position.add(forward.clone().multiplyScalar(-1.25));
+  enemy.fightOffset={x:forward.x*-1.25,z:forward.z*-1.25};
   enemy.g.rotation.y+=.4;
   S.health=Math.min(100,S.health+2);
   say('Solid hit! '+damage+' damage. The other person is backing off.');
