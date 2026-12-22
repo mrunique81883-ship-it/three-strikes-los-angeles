@@ -1,704 +1,229 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>THREE STRIKES: LOS ANGELES</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>THREE STRIKES: LOS ANGELES</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#111;color:white;font-family:Arial}
-#menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#07101ddd,#101c2bee)}
-.panel{width:90%;max-width:480px;padding:25px;background:#172437;border:2px solid #68798e;border-radius:16px}
-h1{color:#ffc54b;font-size:36px}
-button{cursor:pointer;touch-action:none}
-#startBtn{background:#e9a923;color:#151515;border:0;border-radius:9px;padding:18px 28px;font-size:22px;font-weight:bold}
-#hud{display:none;position:fixed;top:12px;left:12px;z-index:5;background:#101827ed;padding:12px;border-radius:8px;max-width:85%}
-#prompt{display:none;position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);z-index:8;background:#101827ed;border:2px solid #e9b53e;padding:16px;border-radius:10px;text-align:center;max-width:85%}
-#controls{display:none;position:fixed;bottom:20px;left:15px;z-index:9;width:155px;height:130px}
-.ctrl{position:absolute;width:48px;height:48px;border:1px solid white;border-radius:10px;background:#172b43ed;color:white;font-size:24px}
-#up{left:53px;top:0}#down{left:53px;bottom:0}#left{left:0;top:41px}#right{right:0;top:41px}
-#interact{display:none;position:fixed;bottom:32px;right:20px;z-index:10;background:#e7ad32;color:#151515;border:2px solid white;border-radius:50%;width:85px;height:85px;font-weight:bold}
-#look{display:none;position:fixed;bottom:125px;right:15px;z-index:5;background:#142238dd;padding:9px;border-radius:8px;font-size:12px}
-#message{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:12;background:#142238ed;padding:12px;border-radius:8px;display:none;text-align:center;max-width:90%}
-</style>
-</head>
-<body>
-
-<div id="menu">
- <div class="panel">
-  <h1>THREE STRIKES</h1>
-  <h2>LOS ANGELES</h2>
-  <p>Welcome to the streets of Los Angeles.</p>
-  <p>Explore the neighborhood. Meet people. Discover locations.</p>
-  <button id="startBtn">ENTER THE CITY</button>
-  <p><small>3D browser prototype with Meta Quest VR support</small></p>
- </div>
-</div>
-
-<div id="hud">THREE STRIKES: LOS ANGELES<br>Explore the neighborhood</div>
-<div id="prompt"></div>
-<div id="message"></div>
-
-<div id="controls">
- <button class="ctrl" id="up">▲</button>
- <button class="ctrl" id="down">▼</button>
- <button class="ctrl" id="left">◀</button>
- <button class="ctrl" id="right">▶</button>
-</div>
-
-<button id="interact">INTERACT</button>
-<div id="look">Drag screen to look around</div>
-
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101820;color:#fff;font:14px Arial}canvas{display:block}#menu,#panel{position:fixed;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;background:#07111eee;padding:18px}#menu .card,#panel .card{width:min(560px,96vw);max-height:88vh;overflow:auto;background:#172638;border:1px solid #687e91;border-radius:14px;padding:20px;box-shadow:0 10px 40px #0009}h1{color:#ffc34c;margin:0 0 8px;font-size:clamp(26px,7vw,42px)}h2{color:#f0c56c}button{background:#e5a92e;color:#161616;border:0;border-radius:8px;padding:12px 16px;font-weight:bold;margin:4px;touch-action:manipulation}button.secondary{background:#31485e;color:white}#hud{position:fixed;z-index:5;top:8px;left:8px;background:#0b1724dc;padding:10px;border-radius:9px;line-height:1.5;min-width:190px}#toast{position:fixed;z-index:9;top:15%;left:50%;transform:translateX(-50%);background:#172638ed;border:1px solid #e5a92e;padding:12px 16px;border-radius:10px;max-width:90vw;text-align:center;display:none}#target{position:fixed;z-index:6;bottom:115px;left:50%;transform:translateX(-50%);background:#101a25d9;padding:8px 12px;border-radius:8px;display:none}#act{position:fixed;z-index:8;right:18px;bottom:25px;width:82px;height:82px;border-radius:50%;font-size:13px}#move{position:fixed;z-index:7;left:12px;bottom:18px;width:150px;height:145px;display:none}#move button{position:absolute;width:48px;height:48px;padding:0;font-size:22px;background:#243b52e8;color:white}#up{left:51px;top:0}#down{left:51px;bottom:0}#left{left:0;top:48px}#right{right:0;top:48px}#hint{position:fixed;z-index:4;right:10px;bottom:115px;background:#172638bb;padding:7px;border-radius:7px;font-size:11px}#panel{display:none}#panel .card{max-width:480px}#panel button{min-width:100px} .bar{height:7px;background:#34495b;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#e8b444}small{color:#b9c6d2}
+</style></head><body>
+<div id="menu"><div class="card"><h1>THREE STRIKES</h1><h2>LOS ANGELES</h2><p>A street-survival story. Explore, meet people, scavenge, find support, and make choices.</p><p><b>Controls</b><br>WASD / arrows move, mouse drag or arrows look, E interact. On Android use the on-screen pad and drag to look. Quest: left stick move, right stick turn, trigger interact.</p><button id="start">ENTER THE CITY</button><p><small>Playable development build. Progress saves in this browser.</small></p></div></div>
+<div id="hud" style="display:none"></div><div id="toast"></div><div id="target"></div><button id="act" style="display:none">INTERACT</button><div id="hint">Drag right side to look</div>
+<div id="move"><button id="up">▲</button><button id="down">▼</button><button id="left">◀</button><button id="right">▶</button></div>
+<div id="panel"><div class="card" id="panelbody"></div></div>
 <script type="module">
-
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-import {VRButton} from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/VRButton.js';
-
-import {XRControllerModelFactory} from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/XRControllerModelFactory.js';
-
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {VRButton} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/VRButton.js';
 const $=id=>document.getElementById(id);
-
-let scene,camera,renderer,rig;
-let started=false;
-let yaw=0,pitch=0;
-let dragging=false,lastX=0,lastY=0;
-let forward=false,backward=false,left=false,right=false;
-let nearest=null;
-let selectedMessage=null;
-let foundItems=0;
-let missionStep=0;
-
-const interactables=[];
-const controllers=[];
-const raycaster=new THREE.Raycaster();
-const tempMatrix=new THREE.Matrix4();
-
-const mat=color=>new THREE.MeshStandardMaterial({
- color,roughness:.85
-});
-
-function box(name,x,y,z,w,h,d,color,interactive=false,description="") {
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),mat(color)
- );
- mesh.name=name;
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- scene.add(mesh);
-
- if(interactive){
-  mesh.userData.description=description;
-  interactables.push(mesh);
- }
- return mesh;
+let scene,camera,renderer,rig,clock,started=false,yaw=0,pitch=0,drag=false,lx=0,ly=0,near=null,move={f:0,b:0,l:0,r:0};
+const objects=[],npcs=[],keys={};let toastTimer,game;
+const defaults=()=>({cash:12,health:100,hunger:85,energy:85,day:1,hour:8,minute:0,warning:0,tent:false,tentX:10,tentZ:15,inventory:[],recovery:0,arrestDays:0,bailed:false,trust:35,partnerHere:true,partnerCash:0,mission:'Find a safe place and learn about local support.',visited:{},sold:0,food:1,water:1});
+let S;
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.88});
+function say(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',3200)}
+function addBox(name,x,y,z,w,h,d,c,desc,kind='inspect'){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);o.name=name;o.castShadow=true;o.receiveShadow=true;scene.add(o);if(desc){o.userData={desc,kind};objects.push(o)}return o}
+function building(x,z,w,h,d,c,label){addBox(label,x,h/2,z,w,h,d,c);for(let y=2;y<h-1;y+=3)for(let xx=-w/2+1.3;xx<w/2-1;xx+=2.8)addBox('Window',x+xx,y,z-d/2-.04,1.15,1.3,.08,0x8fb4c9);addBox('Roof',x,h+.12,z,w+.3,.25,d+.3,0x46515b)}
+function person(name,x,z,color,desc,kind='talk'){let g=new THREE.Group();let torso=new THREE.Mesh(new THREE.CylinderGeometry(.27,.34,1.15,10),mat(color));torso.position.y=1.1;g.add(torso);let head=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),mat(0xb98562));head.position.y=1.85;g.add(head);g.position.set(x,0,z);scene.add(g);let o=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),new THREE.MeshBasicMaterial({visible:false}));o.position.y=1.2;g.add(o);o.name=name;o.userData={desc,kind,npc:g};objects.push(o);npcs.push({g,home:new THREE.Vector3(x,0,z),phase:Math.random()*8,kind});return g}
+function tent(x,z){let roof=new THREE.Mesh(new THREE.ConeGeometry(2.1,2.1,4),mat(0x8b6d4b));roof.position.set(x,1,z);roof.rotation.y=Math.PI/4;roof.scale.set(1.25,1,1.15);scene.add(roof);addBox('Tent supplies',x+2,.4,z,.9,.8,.8,0x796044,'Your belongings and supplies.','tent');addBox('Sleeping bag',x-.9,.2,z+1,.9,.25,1.6,0x445968,'A worn sleeping bag.','inspect')}
+function makeCity(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x9bbbd0);scene.fog=new THREE.Fog(0x9bbbd0,65,190);
+ rig=new THREE.Group();scene.add(rig);camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,400);camera.position.y=1.7;rig.add(camera);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');document.body.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x53606b,2));let sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-25,50,30);scene.add(sun);
+ addBox('Ground',0,-.25,0,110,.3,190,0x777b78);addBox('Street',0,-.02,0,12,.12,190,0x30343a);addBox('Sidewalk',-8,.08,0,4,.2,190,0xa7a49c);addBox('Sidewalk',8,.08,0,4,.2,190,0xa7a49c);
+ for(let z=-90;z<95;z+=12)addBox('Road line',0,.06,z,.15,.03,5,0xf1d15d);
+ building(-19,-18,14,17,18,0xb7a58f,'Apartment block');building(19,-18,14,20,18,0xc8b69e,'Storefront block');building(-20,45,15,21,18,0xb6b2a8,'Office building');building(20,45,15,16,18,0xb4a18e,'Warehouse');building(-28,-60,18,24,18,0xa4a7a8,'Downtown tower');building(28,-60,18,22,18,0xb9ad9d,'Downtown tower');
+ // landmarks and services
+ addBox('Rehabilitation Center',-18,3,8,17,6,13,0xd5cdbb,'Rehabilitation center entrance. Ask about counseling, treatment and recovery support.','rehab');addBox('Rehab sign',-18,5,1.4,11,.9,.15,0x174d70);addBox('Rehab door',-18,1.4,1.3,2.2,2.8,.15,0x284e68);
+ addBox('Food bank',18,2.5,8,12,5,11,0xc9b58f,'Community food bank. Collect a meal and water if supplies are available.','food');addBox('Food bank sign',18,4,2.3,8,.7,.12,0x36704b);
+ addBox('Pawn shop',-18,2.5,40,12,5,11,0x8b7761,'Pawn shop counter. Sell scavenged electronics for cash.','pawn');addBox('Pawn sign',-18,4,34.3,8,.7,.12,0xd1a23c);
+ addBox('Vermont Beverly Station',18,2,40,12,4,11,0x6c7f8d,'Subway entrance. Travel between the available stations.','station');
+ tent(10,15);tent(13,27);tent(10,38);
+ person('Outreach worker',-10,5,0x397a67,'Outreach worker: I can point you toward food, shelter and recovery services.','outreach');
+ person('Street resident',12,5,0x775b4b,'Street resident: Keep an eye on your belongings. The neighborhood can be rough.','resident');
+ person('Police officer',5,4,0x1c3556,'Officer: Keep pathways clear. If your tent is in a prohibited area, I will issue warnings.','police');
+ person('Pawn shop owner',-15,43,0x394b59,'Shopkeeper: Bring me usable electronics. Condition affects the offer.','shop');
+ person('Girlfriend',9,18,0x8a4664,'Your girlfriend: We need to look out for each other. Let’s find food and a safer place.','girlfriend');
+ addBox('Dumpster',-10,20,-3,2.2,1.6,1.5,0x385348,'Search the dumpster for discarded electronics and useful items.','dumpster');
+ addBox('Dumpster',10,52,-4,2.2,1.6,1.5,0x385348,'Search the dumpster for discarded electronics and useful items.','dumpster');
+ addBox('Police car',4,.8,4,2.4,1.4,4.6,0xe5e8ed);
+ addBox('MacArthur Park Station',-20,2,75,13,4,10,0x6e8792,'MacArthur Park station. Ride the subway to another available stop.','station');
+ addBox('Union Station',20,3,-82,20,6,14,0xb7a98f,'Union Station. Ride the subway to another available stop.','station');
+ // benches, streetlights and parked cars
+ for(let z=-70;z<80;z+=24){addBox('Streetlight',-10,3,z,.15,6,.15,0x343a40);addBox('Lamp',-10,6,z,.6,.2,.6,0xe9d99b);addBox('Parked car',-12,.7,z+7,2.1,1.2,4,0x596b7a)}
 }
-
-function sphere(name,x,y,z,r,color,interactive=false,description=""){
- const mesh=new THREE.Mesh(
-  new THREE.SphereGeometry(r,16,12),mat(color)
- );
- mesh.name=name;
- mesh.position.set(x,y,z);
- scene.add(mesh);
-
- if(interactive){
-  mesh.userData.description=description;
-  interactables.push(mesh);
- }
- return mesh;
+function save(){localStorage.setItem('threeStrikesSave',JSON.stringify(S))}
+function load(){try{let d=JSON.parse(localStorage.getItem('threeStrikesSave'));return d?{...defaults(),...d}:defaults()}catch{return defaults()}}
+function hud(){let p=$('hud');p.innerHTML='<b>DAY '+S.day+' · '+String(S.hour).padStart(2,'0')+':'+String(S.minute).padStart(2,'0')+'</b><br>Cash: $'+S.cash+' · Health: '+Math.round(S.health)+'%<br>Hunger: '+Math.round(S.hunger)+'% · Energy: '+Math.round(S.energy)+'%<br>Police warnings: '+S.warning+'/2<br>Inventory: '+S.inventory.length+' items<br><small>'+S.mission+'</small>'}
+function panel(html){$('panelbody').innerHTML=html;$('panel').style.display='flex'}
+function closePanel(){$('panel').style.display='none'}
+function addItem(){let pool=[['Phone',35],['Laptop',90],['Tablet',55],['Game console',75],['Headphones',20],['Watch',25],['Camera',60],['Scrap electronics',8]];let it=pool[Math.floor(Math.random()*pool.length)];let condition=.45+Math.random()*.55;S.inventory.push({name:it[0],value:Math.round(it[1]*condition),condition:Math.round(condition*100)});say('Found '+it[0]+' ('+Math.round(condition*100)+'% condition).');}
+function act(o){if(!o)return;let k=o.userData.kind,d=o.userData.desc;
+ if(k==='dumpster'){if(S.energy<8){say('You are too exhausted to search.');return}S.energy-=5;addItem();if(Math.random()<.3){S.food++;say('You also found something edible.')}S.mission='Sell scavenged goods at the pawn shop.'}
+ else if(k==='pawn'){panel('<h2>Pawn Shop</h2><p>Items are valued by their condition.</p>'+(S.inventory.length?S.inventory.map((it,i)=>'<p>'+it.name+' · '+it.condition+'% condition · $'+it.value+' <button onclick="window.sell('+i+')">Sell</button></p>').join(''):'<p>Your inventory is empty. Search dumpsters for electronics.</p>')+'<button onclick="window.closePanel()">Close</button>');}
+ else if(k==='food'){panel('<h2>Community Food Bank</h2><p>Available food: '+S.food+' · Water: '+S.water+'</p><button onclick="window.eat()">Get meal</button><button onclick="window.drink()">Get water</button><button class="secondary" onclick="window.closePanel()">Close</button>');}
+ else if(k==='rehab'){panel('<h2>Rehabilitation & Support</h2><p>Speak with staff about treatment, counseling and recovery support. No purchase required.</p><p>Recovery progress: '+S.recovery+'/3</p><button onclick="window.recover()">Attend support session</button><button class="secondary" onclick="window.closePanel()">Close</button>')}
+ else if(k==='tent'){panel('<h2>Your Tent</h2><p>Set up or pack your tent. Police warnings: '+S.warning+'/2.</p><button onclick="window.packTent()">Pack tent</button><button onclick="window.sleep()">Sleep</button><button class="secondary" onclick="window.closePanel()">Close</button>')}
+ else if(k==='station'){panel('<h2>Metro travel</h2><p>Choose a destination. Travel costs $2.</p><button onclick="window.travel(0)">Vermont/Beverly</button><button onclick="window.travel(1)">MacArthur Park</button><button onclick="window.travel(2)">Union Station</button><button class="secondary" onclick="window.closePanel()">Close</button>')}
+ else if(k==='girlfriend'){panel('<h2>Your girlfriend</h2><p>Trust: '+S.trust+'/100. She can help with supplies and bail when your relationship is strong.</p><button onclick="window.date()">Spend time together ($5)</button><button onclick="window.shareFood()">Share a meal</button><button onclick="window.partnerHelp()">Ask for help</button><button class="secondary" onclick="window.closePanel()">Close</button>')}
+ else if(k==='police'){panel('<h2>Police contact</h2><p>Keep your tent moved when asked. Repeated violations can lead to arrest.</p><button onclick="window.packTent()">Pack tent now</button><button class="secondary" onclick="window.closePanel()">Close</button>')}
+ else if(k==='outreach'){panel('<h2>Outreach services</h2><p>Food, shelter referrals, hygiene supplies and recovery support may be available.</p><button onclick="window.getReferral()">Get a referral</button><button class="secondary" onclick="window.closePanel()">Close</button>')}
+ else if(k==='talk'||k==='resident'||k==='inspect'){say(d)}
+ else say(d||'Nothing to do here.');
+ save();hud();
 }
-
-function cylinder(x,y,z,r,h,color){
- const mesh=new THREE.Mesh(
-  new THREE.CylinderGeometry(r,r,h,16),mat(color)
- );
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- scene.add(mesh);
- return mesh;
+window.closePanel=closePanel;
+window.sell=i=>{let it=S.inventory.splice(i,1)[0];S.cash+=it.value;S.sold++;say('Sold '+it.name+' for $'+it.value+'.');save();act({userData:{kind:'pawn'}});hud()};
+window.eat=()=>{if(S.food>0){S.food--;S.hunger=Math.min(100,S.hunger+45);say('You ate a meal.')}else say('No food available.');save();hud();act({userData:{kind:'food'}})};
+window.drink=()=>{if(S.water>0){S.water--;S.hunger=Math.min(100,S.hunger+8);S.health=Math.min(100,S.health+3);say('You drank water.')}else say('No water available.');save();hud();act({userData:{kind:'food'}})};
+window.recover=()=>{if(S.recovery>=3){say('You have completed the recovery support goal.');return}S.recovery++;S.energy=Math.max(0,S.energy-8);S.mission='Continue building a stable routine and attend support sessions.';say('Support session completed. Progress '+S.recovery+'/3.');save();hud();act({userData:{kind:'rehab'}})};
+window.packTent=()=>{S.tent=false;S.warning=0;S.mission='Find a suitable place to set up your tent.';say('You packed your tent.');save();closePanel();hud()};
+window.sleep=()=>{S.energy=Math.min(100,S.energy+55);S.hunger=Math.max(0,S.hunger-15);S.hour=(S.hour+5)%24;if(S.hour<5)S.day++;say('You rested.');save();closePanel();hud()};
+window.travel=i=>{if(S.cash<2){say('You need $2 for the fare.');return}S.cash-=2;let dest=[{x:18,z:40,n:'Vermont/Beverly Station'},{x:-20,z:75,n:'MacArthur Park Station'},{x:20,z:-82,n:'Union Station'}][i];rig.position.set(dest.x,0,dest.z+5);S.visited[dest.n]=true;S.hour=(S.hour+1)%24;say('Arrived at '+dest.n+'.');save();closePanel();hud()};
+window.date=()=>{if(S.cash<5){say('You need $5 to spend time together.');return}S.cash-=5;S.trust=Math.min(100,S.trust+12);say('You spent time together. Trust increased.');save();hud();act({userData:{kind:'girlfriend'}})};
+window.shareFood=()=>{if(S.food<1){say('You have no food to share.');return}S.food--;S.trust=Math.min(100,S.trust+8);say('You shared a meal. Trust increased.');save();hud();act({userData:{kind:'girlfriend'}})};
+window.partnerHelp=()=>{if(S.trust>=65){S.partnerCash+=25;S.cash+=25;S.trust-=5;say('She helped you with $25.');}else say('She cares, but trust needs to grow before she can help.');save();hud();act({userData:{kind:'girlfriend'}})};
+window.getReferral=()=>{S.mission='Visit the rehabilitation center and attend support sessions.';S.trust=Math.min(100,S.trust+3);say('You received a community support referral.');save();closePanel();hud()};
+function tentSetup(){if(S.tent){say('Your tent is already set up.');return}S.tent=true;S.tentX=rig.position.x;S.tentZ=rig.position.z-2;S.warning=0;S.mission='Keep your tent safe. Move it if police issue warnings.';say('Tent set up. Remember to move it if warned.');save();hud()}
+function nearest(){let best=3.2,found=null;for(let o of objects){let p=new THREE.Vector3();o.getWorldPosition(p);let d=camera.getWorldPosition(new THREE.Vector3()).distanceTo(p);if(d<best){best=d;found=o}}near=found;if(found){$('target').style.display='block';$('target').textContent='E / INTERACT · '+found.name;$('act').style.display='block'}else{$('target').style.display='none';$('act').style.display='block'}}
+function update(dt){if(renderer.xr.isPresenting){let session=renderer.xr.getSession();for(let src of session.inputSources){if(!src.gamepad)continue;let a=src.gamepad.axes;if(src.handedness==='left'){let x=a.length>3?a[2]:a[0],z=a.length>3?a[3]:a[1];let v=new THREE.Vector3(x,0,z).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);rig.position.addScaledVector(v,dt*5)}if(src.handedness==='right'){let x=a.length>3?a[2]:a[0];yaw-=x*dt*2}}}
+ else{let f=(keys.w||keys.arrowup||move.f?1:0)-(keys.s||keys.arrowdown||move.b?1:0),s=(keys.d||keys.arrowright||move.r?1:0)-(keys.a||keys.arrowleft||move.l?1:0);let v=new THREE.Vector3(s,0,-f);if(v.length())v.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);rig.position.addScaledVector(v,dt*5);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
+ rig.position.x=THREE.MathUtils.clamp(rig.position.x,-48,48);rig.position.z=THREE.MathUtils.clamp(rig.position.z,-92,92);
+ for(let n of npcs){n.phase+=dt*.45;n.g.position.x=n.home.x+Math.sin(n.phase)*1.4;n.g.position.z=n.home.z+Math.cos(n.phase*.7)*1.1}
+ S.minute+=dt*3.5;if(S.minute>=60){S.minute-=60;S.hour++;S.hunger=Math.max(0,S.hunger-.8);S.energy=Math.max(0,S.energy-.45);if(S.hour>=24){S.hour=0;S.day++}if(S.hunger<=0)S.health=Math.max(0,S.health-.4);hud();save()}
+ if(S.tent&&S.hour>=20&&S.hour<23&&Math.hypot(rig.position.x-S.tentX,rig.position.z-S.tentZ)<7){if(Math.random()<dt*.015){S.warning++;say('Police warning '+S.warning+'/2: move your tent.');if(S.warning>=3){S.arrestDays=5;S.tent=false;S.warning=0;panel('<h2>Arrested</h2><p>You were arrested after repeated tent warnings. Serve 5 in-game days or pay $250 bail.</p><button onclick="window.bail()">Pay $250 bail</button><button onclick="window.serve()">Serve 5 days</button>')}}}
 }
+window.bail=()=>{if(S.cash>=250){S.cash-=250;S.arrestDays=0;say('Bail paid. You are released.')}else if(S.trust>=75){S.arrestDays=0;S.trust-=20;say('Your girlfriend helped arrange bail.')}else say('You cannot afford bail and your girlfriend cannot cover it yet.');closePanel();save();hud()};
+window.serve=()=>{S.day+=5;S.arrestDays=0;S.energy=45;S.hunger=40;say('You served five days and were released.');closePanel();save();hud()};
+function animate(){clock=new THREE.Clock();renderer.setAnimationLoop(()=>{let dt=Math.min(clock.getDelta(),.05);update(dt);if(!renderer.xr.isPresenting)nearest();renderer.render(scene,camera)})}
+function start(){if(started)return;started=true;S=load();$('menu').style.display='none';$('hud').style.display='block';$('move').style.display='block';$('act').style.display='block';try{makeCity();let b=VRButton.createButton(renderer);document.body.appendChild(b);renderer.xr.addEventListener('sessionstart',()=>say('VR: left stick move, right stick turn, trigger interact.'));animate();hud();say('Welcome to Los Angeles. Search, meet people, and build your next step.')}catch(e){console.error(e);alert('Could not load the 3D game. Check your internet connection and reload.');}}
+$('start').onclick=start;$('act').onclick=()=>{if(near)act(near);else tentSetup()};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'){if(near)act(near);else tentSetup()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+for(let [id,k] of [['up','f'],['down','b'],['left','l'],['right','r']]){let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();move[k]=1;el.setPointerCapture(e.pointerId)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>move[k]=0)}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.target.closest('#panel')||e.target.closest('#menu'))return;drag=true;lx=e.clientX;ly=e.clientY});document.addEventListener('pointermove',e=>{if(!drag||!camera||renderer.xr.isPresenting)return;yaw-=(e.clientX-lx)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-ly)*.003,-1.1,1.1);lx=e.clientX;ly=e.clientY});document.addEventListener('pointerup',()=>drag=false);document.addEventListener('pointercancel',()=>drag=false);
+addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
 
-function building(x,z,w,h,d,color){
- box("Building",x,h/2,z,w,h,d,color);
-
- for(let y=2;y<h-1;y+=2.5){
-  for(let xx=-w/2+1;xx<w/2-1;xx+=2.4){
-   box("Window",x+xx,y,z-d/2-.06,1.1,1.2,.08,0x8eb4ce);
+/* THREE STRIKES gameplay expansion */
+let playerTent=null, playerTentMarker=null, fightCooldown=0, policeClock=0, lastTrigger=false, companion=null, companionClock=0;
+const oldUpdate=update, oldStart=start, oldAct=act, oldAddItem=addItem;
+function makePlayerTent(){
+ if(playerTent)scene.remove(playerTent);
+ if(playerTentMarker){scene.remove(playerTentMarker);let ix=objects.indexOf(playerTentMarker);if(ix>=0)objects.splice(ix,1);playerTentMarker=null;}
+ playerTent=new THREE.Group();
+ const fabric=new THREE.MeshStandardMaterial({color:0x9a6845,roughness:1});
+ const a=new THREE.Mesh(new THREE.ConeGeometry(1.7,1.8,4),fabric);a.rotation.y=Math.PI/4;a.scale.set(1.3,1,1);a.position.y=.9;playerTent.add(a);
+ const bed=new THREE.Mesh(new THREE.BoxGeometry(1.1,.18,1.7),mat(0x394b5b));bed.position.set(0,.12,1.25);playerTent.add(bed);
+ playerTent.position.set(S.tentX,0,S.tentZ);scene.add(playerTent);
+ playerTentMarker=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),new THREE.MeshBasicMaterial({visible:false}));playerTentMarker.position.set(S.tentX,1,S.tentZ);playerTentMarker.name='Your tent';playerTentMarker.userData={kind:'tent',desc:'Your tent. Pack it, move it or sleep.'};scene.add(playerTentMarker);objects.push(playerTentMarker);
+}
+function ensureCompanion(){
+ const p=npcs.find(n=>n.kind==='girlfriend');
+ if(p)companion=p.g;
+}
+function setCompanionFollow(dt){
+ if(!companion||!S.partnerHere)return;
+ companionClock+=dt;
+ const target=new THREE.Vector3(rig.position.x+Math.sin(yaw)*2,0,rig.position.z+Math.cos(yaw)*2);
+ companion.position.lerp(target,Math.min(.035,dt*.8));
+ companion.lookAt(rig.position.x,0,rig.position.z);
+}
+function arrest(reason){
+ if(S.arrestDays>0)return;
+ S.arrestDays=5;S.tent=false;S.warning=0;
+ if(playerTent){scene.remove(playerTent);playerTent=null}if(playerTentMarker){scene.remove(playerTentMarker);let ix=objects.indexOf(playerTentMarker);if(ix>=0)objects.splice(ix,1);playerTentMarker=null}
+ S.mission='In custody: pay $250 bail or serve five in-game days.';
+ panel('<h2>Arrested</h2><p>'+reason+'</p><p>You can pay $250 bail or serve five in-game days.</p><button onclick="window.bail()">Pay $250 bail</button><button onclick="window.serve()">Serve 5 days</button>');
+ save();hud();
+}
+update=function(dt){
+ oldUpdate(dt);
+ if(!S||!renderer)return;
+ if(S.tent&&!playerTent)makePlayerTent();
+ if(!S.tent&&playerTent){scene.remove(playerTent);playerTent=null;if(playerTentMarker){scene.remove(playerTentMarker);let ix=objects.indexOf(playerTentMarker);if(ix>=0)objects.splice(ix,1);playerTentMarker=null}}
+ if(renderer.xr.isPresenting){
+  rig.rotation.y=yaw;
+  const session=renderer.xr.getSession();
+  for(const src of session.inputSources){
+   if(!src.gamepad)continue;
+   const pressed=!!(src.gamepad.buttons[0]&&src.gamepad.buttons[0].pressed);
+   if(src.handedness==='right'&&pressed&&!lastTrigger&&near)act(near);
+   if(src.handedness==='right')lastTrigger=pressed;
   }
  }
-
- box("Roof",x,h+.15,z,w+.3,.3,d+.3,0x4d535c);
-}
-
-function tree(x,z){
- cylinder(x,1.2,z,.22,2.4,0x68472d);
- sphere("Tree leaves",x,3,z,1.2,0x27613b);
-}
-
-function tent(x,z,color){
- const roof=new THREE.Mesh(
-  new THREE.ConeGeometry(2,2,4),mat(color)
- );
- roof.position.set(x,1,z);
- roof.rotation.y=Math.PI/4;
- roof.scale.set(1.3,1,1.2);
- scene.add(roof);
-
- box("Tent entrance",x,.6,z-1,.8,1,.08,0x292b2c);
-
- box(
-  "Tent supplies",x+1.7,.4,z+1,.7,.7,.7,0x76543c,
-  true,
-  "A small collection of supplies. You inspect the items."
- );
-
- box(
-  "Sleeping bag",x-.8,.2,z+1,.8,.3,1.6,0x455b65,
-  true,
-  "An old sleeping bag. Someone has been staying here."
- );
-
- sphere(
-  "Water bottle",x+1,.3,z-1.8,.2,0x5ca5cc,
-  true,
-  "A discarded water bottle."
- );
-}
-
-function rehabCenter(){
- // Large, visible rehabilitation building
- box("Rehabilitation Center",-17,3,8,17,6,12,0xd8d0bb);
- box("Rehab roof",-17,6.15,8,17,.3,12,0x34495b);
-
- box("Rehab sign",-17,5.1,1.92,11,1,.15,0x174b70);
-
- box("Entrance door",-17,1.5,1.75,2.3,3,.2,0x244b68);
-
- box(
-  "Rehab entrance",-17,0,1.3,4,.15,2,
-  0x9b9b92,true,
-  "REHABILITATION CENTER: You approach the entrance. This is a place for support, treatment and a fresh start."
- );
-
- box("Rehab window",-22,3,1.85,2,2,.15,0x9fc5d9);
- box("Rehab window",-12,3,1.85,2,2,.15,0x9fc5d9);
-
- box(
-  "Recovery information",-17,2.2,2.2,3,.8,.2,0x2b6a82,
-  true,
-  "RECOVERY SERVICES: Learn about counseling, treatment and community support."
- );
-}
-
-function policeCar(x,z){
- const group=new THREE.Group();
-
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(2.4,.8,4.5),mat(0xe8e9ed)
- );
- body.position.y=.85;
- group.add(body);
-
- const top=new THREE.Mesh(
-  new THREE.BoxGeometry(2.1,.7,2.1),mat(0x26384e)
- );
- top.position.y=1.55;
- group.add(top);
-
- const stripe=new THREE.Mesh(
-  new THREE.BoxGeometry(2.43,.18,2.7),mat(0x172d4d)
- );
- stripe.position.y=1.05;
- group.add(stripe);
-
- for(const side of [-1,1]){
-  for(const front of [-1,1]){
-   const wheel=new THREE.Mesh(
-    new THREE.CylinderGeometry(.42,.42,.25,16),
-    mat(0x151515)
-   );
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(side*1.22,.48,front*1.45);
-   group.add(wheel);
-  }
+ setCompanionFollow(dt);
+ fightCooldown=Math.max(0,fightCooldown-dt);
+ policeClock+=dt;
+ if(S.tent&&S.hour>=20&&S.hour<23&&Math.hypot(rig.position.x-S.tentX,rig.position.z-S.tentZ)<7&&policeClock>28){
+  policeClock=0;S.warning++;
+  if(S.warning<3)say('Police warning '+S.warning+'/2. Pack or move your tent before another warning.');
+  else arrest('You received three warnings for leaving your tent in the restricted area.');
+  save();hud();
  }
-
- const red=new THREE.Mesh(
-  new THREE.BoxGeometry(.45,.15,.3),mat(0xff2020)
- );
- red.position.set(-.25,2,0);
- group.add(red);
-
- const blue=new THREE.Mesh(
-  new THREE.BoxGeometry(.45,.15,.3),mat(0x2255ff)
- );
- blue.position.set(.25,2,0);
- group.add(blue);
-
- group.position.set(x,0,z);
- scene.add(group);
+ if(S.health<=0&&S.arrestDays===0){S.health=25;S.energy=10;S.hunger=15;say('You collapsed from exhaustion. You woke up nearby with low energy.');save();hud()}
+};
+addItem=function(){oldAddItem();if(Math.random()<.45){S.coins=(S.coins||0)+1;say('You found a coin. Rehab access coins: '+S.coins+'/3.')}};
+act=function(o){
+ if(!o)return;
+ if(o.userData.kind==='rehab'&&(S.coins||0)<3){panel('<h2>Rehabilitation & Support</h2><p>The center asks you to collect three coins from dumpsters before starting the recovery program.</p><p>Coins collected: '+(S.coins||0)+'/3</p><button class="secondary" onclick="window.closePanel()">Close</button>');return;}
+ if(o.userData.kind==='tent'){
+  panel('<h2>Your tent</h2><p>Police warnings: '+S.warning+'/2. Your tent must be moved after warnings.</p><button onclick="window.packTent()">Pack tent</button><button onclick="window.moveTent()">Move tent nearby</button><button onclick="window.sleep()">Sleep</button><button class="secondary" onclick="window.closePanel()">Close</button>');
+ }else oldAct(o);
+};
+window.moveTent=()=>{
+ if(!S.tent){say('Set up your tent first.');closePanel();return}
+ S.tentX=THREE.MathUtils.clamp(rig.position.x+Math.sin(yaw)*3,-43,43);
+ S.tentZ=THREE.MathUtils.clamp(rig.position.z-Math.cos(yaw)*3,-88,88);
+ S.warning=0;makePlayerTent();say('Tent moved. Your warning count is reset.');save();hud();closePanel();
+};
+tentSetup=function(){
+ if(S.tent){say('Your tent is already set up. Use the tent interaction to move or pack it.');return}
+ S.tent=true;S.tentX=rig.position.x+2;S.tentZ=rig.position.z+2;S.warning=0;
+ makePlayerTent();S.mission='Keep your tent safe. Move it if police issue warnings.';
+ say('Tent set up. Find food, search dumpsters and keep an eye on police warnings.');save();hud();
+};
+window.fight=()=>{
+ if(fightCooldown>0){say('Catch your breath before swinging again.');return}
+ if(S.energy<5){say('You are too exhausted to fight.');return}
+ fightCooldown=1.2;S.energy=Math.max(0,S.energy-5);
+ const enemy=npcs.find(n=>n.kind==='resident'&&n.g.position.distanceTo(rig.position)<3.4);
+ if(enemy){
+  const hit=Math.random()<.72;
+  if(hit){say('You shoved the aggressive street resident away and escaped.');enemy.g.position.x=enemy.home.x+5;S.health=Math.max(1,S.health-2)}
+  else{S.health=Math.max(1,S.health-12);say('You missed. You took a hit. Back away and recover.')}
+ }else say('No one is close enough to fight. Keep distance and use the movement controls to escape.');
+ save();hud();
+};
+window.checkStatus=()=>{
+ panel('<h2>Survival status</h2><p>Health: '+Math.round(S.health)+'% · Hunger: '+Math.round(S.hunger)+'% · Energy: '+Math.round(S.energy)+'%</p><p>Cash: '+S.cash+' · Food: '+S.food+' · Water: '+S.water+'</p><p>Recovery sessions: '+S.recovery+'/3 · Girlfriend trust: '+S.trust+'/100</p><p>Electronics sold: '+S.sold+' · Items carried: '+S.inventory.length+'</p><p>Visited stations: '+Object.keys(S.visited||{}).join(', ')+'</p><button class="secondary" onclick="window.closePanel()">Close</button>');
+};
+window.restAnywhere=()=>{
+ if(S.energy>=95){say('You are already rested.');return}
+ S.energy=Math.min(100,S.energy+20);S.hour=(S.hour+1)%24;S.hunger=Math.max(0,S.hunger-4);
+ say('You took a short rest. Stay alert on the street.');save();hud();
+};
+window.resetGame=()=>{
+ if(!confirm('Start a new game? This erases the saved progress on this browser.'))return;
+ localStorage.removeItem('threeStrikesSave');location.reload();
+};
+function addActionButton(id,label,fn,css){
+ if($(id))return;const b=document.createElement('button');b.id=id;b.textContent=label;b.onclick=fn;
+ b.style.cssText=css;document.body.appendChild(b);
 }
-
-function officer(x,z){
- cylinder(x,1,z,.3,1.4,0x172d4d);
- sphere("Officer head",x,2,z,.25,0xd6a67d);
- cylinder(x,.3,z,.23,.6,0x172d4d);
- box("Officer badge",x+.28,1.2,z-.05,.08,.2,.08,0xe2c34c);
-}
-
-function drugProps(x,z){
- // Fictional environmental props, not usable items.
- box(
-  "Fictional pill packet",x,.2,z,.5,.12,.6,0xb9b5aa,
-  true,
-  "You inspect a discarded fictional pill packet. This item is part of the street environment."
- );
-
- sphere(
-  "Fictional medicine bottle",x+1,.3,z,.25,0xe8d9a4,
-  true,
-  "A discarded medicine bottle. You inspect it but do not consume it."
- );
-
- box(
-  "Fictional sealed packet",x-1,.2,z+1,.4,.15,.4,0xb4b4b4,
-  true,
-  "A sealed fictional street prop. You leave it where it is."
- );
-}
-
-function createCity(){
- scene=new THREE.Scene();
- scene.background=new THREE.Color(0x87b8db);
- scene.fog=new THREE.Fog(0x87b8db,55,180);
-
- rig=new THREE.Group();
- scene.add(rig);
-
- camera=new THREE.PerspectiveCamera(
-  75,window.innerWidth/window.innerHeight,.1,500
- );
- camera.position.set(0,1.7,0);
- rig.add(camera);
-
- renderer=new THREE.WebGLRenderer({antialias:true});
- renderer.setSize(window.innerWidth,window.innerHeight);
- renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
- renderer.shadowMap.enabled=true;
- renderer.xr.enabled=true;
- renderer.xr.setReferenceSpaceType("local-floor");
- document.body.appendChild(renderer.domElement);
-
- scene.add(new THREE.HemisphereLight(0xffffff,0x555566,2));
-
- const sun=new THREE.DirectionalLight(0xffffff,2);
- sun.position.set(-30,60,30);
- sun.castShadow=true;
- scene.add(sun);
-
- // City ground and road
- box("Ground",0,-.2,0,110,.3,200,0x777b77);
- box("Main street",0,.01,0,12,.08,200,0x30343a);
-
- for(let z=-95;z<100;z+=12){
-  box("Road marking",0,.07,z,.18,.03,5,0xf4d34d);
- }
-
- box("Left sidewalk",-8,.12,0,4,.25,200,0xa5a5a0);
- box("Right sidewalk",8,.12,0,4,.25,200,0xa5a5a0);
-
- // Neighborhood buildings
- building(-18,-15,13,15,16,0xb5a18d);
- building(18,-15,13,18,16,0xd0b18b);
- building(-18,40,13,17,16,0xb9b5a9);
- building(18,40,13,14,16,0xb5b0a3);
- building(-25,-50,18,23,18,0xa9a8a2);
- building(25,-50,18,20,18,0xc0aa91);
- building(-25,70,18,18,18,0xb8b1a5);
- building(25,70,18,26,18,0xa6a5a0);
-
- // Rehabilitation center near the starting area
- rehabCenter();
-
- // Tents and encampment
- tent(10,12,0x9a7950);
- tent(12,20,0x5a7662);
- tent(10,29,0x8a6047);
- tent(13,38,0x747b83);
-
- // Fictional drug-related street environment props
- drugProps(11,15);
- drugProps(12,31);
-
- // Other interactive supplies
- box(
-  "Backpack",9,.45,24,1,.8,.5,0x334a5a,true,
-  "An old backpack. You inspect it and leave it in place."
- );
-
- box(
-  "Cardboard supplies",13,.3,25,1,.6,.8,0xa77b4b,true,
-  "A collection of cardboard and personal belongings."
- );
-
- // Police presence
- policeCar(4,5);
- officer(6.5,3);
-
- // Street trees
- for(let z=-75;z<90;z+=18){
-  tree(-10,z);
-  tree(10,z);
- }
-
- // Distant skyline
- for(let i=0;i<14;i++){
-  const x=i%2===0?-1:1;
-  const height=12+Math.random()*25;
-  box(
-   "Distant building",
-   x*(30+Math.random()*15),
-   height/2,
-   -75+i*12,
-   10,height,10,0x999da5
-  );
- }
-
- // VR controllers
- setupControllers();
-
- // VR button
- const vrButton=VRButton.createButton(renderer);
- document.body.appendChild(vrButton);
-
- renderer.xr.addEventListener("sessionstart",()=>{
-  showMessage("VR MODE ACTIVE. Left thumbstick moves. Right thumbstick turns. Press trigger to interact.");
- });
-
- renderer.xr.addEventListener("sessionend",()=>{
-  showMessage("VR session ended.");
- });
-
- window.addEventListener("resize",()=>{
-  camera.aspect=window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
- });
-}
-
-function setupControllers(){
- const factory=new XRControllerModelFactory();
-
- for(let i=0;i<2;i++){
-  const controller=renderer.xr.getController(i);
-  const grip=renderer.xr.getControllerGrip(i);
-
-  grip.add(factory.createControllerModel(grip));
-
-  // Simple visible fallback handle
-  const handle=new THREE.Mesh(
-   new THREE.BoxGeometry(.045,.14,.045),
-   mat(0x202a39)
-  );
-  handle.position.y=-.04;
-  controller.add(handle);
-
-  const ray=new THREE.Line(
-   new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(0,0,0),
-    new THREE.Vector3(0,0,-1.5)
-   ]),
-   new THREE.LineBasicMaterial({color:0xffd45c})
-  );
-  controller.add(ray);
-
-  controller.addEventListener("selectstart",()=>{
-   vrInteract(controller);
-  });
-
-  rig.add(controller);
-  rig.add(grip);
-
-  controllers.push(controller);
- }
-}
-
-function showMessage(message){
- const el=$("message");
- el.textContent=message;
- el.style.display="block";
- clearTimeout(showMessage.timer);
- showMessage.timer=setTimeout(()=>{
-  el.style.display="none";
- },4000);
-}
-
-function interact(object){
- if(!object)return;
-
- const description=object.userData.description||"You inspect the object.";
-
- $("prompt").textContent=description;
- $("prompt").style.display="block";
-
- showMessage(description);
-
- if(object.name==="Fictional pill packet"||
-    object.name==="Fictional medicine bottle"||
-    object.name==="Fictional sealed packet"){
-  showMessage("Street item inspected. Avoiding dangerous substances is part of your journey.");
- }
-
- if(object.name==="Rehab entrance"){
-  missionStep=Math.max(missionStep,1);
-  showMessage("MISSION: Visit the rehabilitation center and learn about recovery services.");
- }
-
- if(object.name==="Recovery information"){
-  missionStep=Math.max(missionStep,2);
-  showMessage("MISSION PROGRESS: Recovery information discovered.");
- }
-
- foundItems++;
- $("hud").innerHTML=
-  "THREE STRIKES: LOS ANGELES<br>"+
-  "Items inspected: "+foundItems+
-  "<br>Recovery progress: "+missionStep+"/2";
-}
-
-function vrInteract(controller){
- tempMatrix.identity().extractRotation(controller.matrixWorld);
-
- raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
- raycaster.ray.direction.set(0,0,-1).applyMatrix4(tempMatrix);
-
- const hits=raycaster.intersectObjects(interactables,false);
-
- if(hits.length&&hits[0].distance<5){
-  interact(hits[0].object);
- }else{
-  showMessage("Move closer to an object to interact.");
- }
-}
-
-function findNearest(){
- let closest=null;
- let distance=3.5;
-
- for(const obj of interactables){
-  const d=camera.position.distanceTo(
-   obj.getWorldPosition(new THREE.Vector3()).add(rig.position)
-  );
-
-  if(d<distance){
-   distance=d;
-   closest=obj;
-  }
- }
-
- nearest=closest;
-
- if(nearest){
-  $("prompt").style.display="block";
-  $("prompt").textContent=
-   "Press E or INTERACT to inspect: "+nearest.name;
-  $("interact").style.display="block";
- }else{
-  $("prompt").style.display="none";
-  $("interact").style.display="none";
- }
-}
-
-function desktopInteract(){
- if(nearest)interact(nearest);
- else showMessage("Move closer to something first.");
-}
-
-$("interact").addEventListener("click",desktopInteract);
-
-function startGame(){
- if(started)return;
- started=true;
-
- $("menu").style.display="none";
- $("hud").style.display="block";
- $("controls").style.display="block";
- $("interact").style.display="block";
- $("look").style.display="block";
-
- try{
-  createCity();
-  animate();
- }catch(error){
-  console.error(error);
-  started=false;
-  $("menu").style.display="flex";
-  alert("Game loading error. Check your internet connection and reload.");
- }
-}
-
-$("startBtn").addEventListener("click",startGame);
-
-// Keyboard
-window.addEventListener("keydown",e=>{
- const key=e.key.toLowerCase();
-
- if(key==="w"||key==="arrowup")forward=true;
- if(key==="s"||key==="arrowdown")backward=true;
- if(key==="a"||key==="arrowleft")left=true;
- if(key==="d"||key==="arrowright")right=true;
-
- if(key==="e")desktopInteract();
-});
-
-window.addEventListener("keyup",e=>{
- const key=e.key.toLowerCase();
-
- if(key==="w"||key==="arrowup")forward=false;
- if(key==="s"||key==="arrowdown")backward=false;
- if(key==="a"||key==="arrowleft")left=false;
- if(key==="d"||key==="arrowright")right=false;
-});
-
-// Touch buttons
-function hold(id,on,off){
- const b=$(id);
- b.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  b.setPointerCapture(e.pointerId);
-  on();
- });
- b.addEventListener("pointerup",off);
- b.addEventListener("pointercancel",off);
- b.addEventListener("lostpointercapture",off);
-}
-
-hold("up",()=>forward=true,()=>forward=false);
-hold("down",()=>backward=true,()=>backward=false);
-hold("left",()=>left=true,()=>left=false);
-hold("right",()=>right=true,()=>right=false);
-
-// Touch camera
-document.addEventListener("pointerdown",e=>{
- if(e.target.closest("#controls")||
-    e.target.closest("#menu")||
-    e.target.closest("#interact"))return;
- dragging=true;
- lastX=e.clientX;
- lastY=e.clientY;
-});
-
-document.addEventListener("pointermove",e=>{
- if(!dragging||!camera||renderer.xr.isPresenting)return;
-
- yaw-=(e.clientX-lastX)*.004;
- pitch-=(e.clientY-lastY)*.003;
- pitch=THREE.MathUtils.clamp(pitch,-1.2,1.2);
-
- lastX=e.clientX;
- lastY=e.clientY;
-});
-
-document.addEventListener("pointerup",()=>dragging=false);
-document.addEventListener("pointercancel",()=>dragging=false);
-
-// VR movement
-function updateVRMovement(){
- const session=renderer.xr.getSession();
- if(!session)return;
-
- const sources=[...session.inputSources];
-
- for(const source of sources){
-  if(!source.gamepad)continue;
-
-  const gp=source.gamepad;
-  const axes=gp.axes;
-
-  if(source.handedness==="left"){
-   const x=axes.length>=4?axes[2]:axes[0];
-   const z=axes.length>=4?axes[3]:axes[1];
-
-   if(Math.abs(x)>.15||Math.abs(z)>.15){
-    const angle=yaw;
-    rig.position.x+=(
-     x*Math.cos(angle)+z*Math.sin(angle)
-    )*.09;
-
-    rig.position.z+=(
-     -x*Math.sin(angle)+z*Math.cos(angle)
-    )*.09;
-   }
-  }
-
-  if(source.handedness==="right"){
-   const x=axes.length>=4?axes[2]:axes[0];
-   if(Math.abs(x)>.15){
-    rig.rotation.y-=x*.035;
-   }
-  }
- }
-
- rig.position.x=THREE.MathUtils.clamp(rig.position.x,-40,40);
- rig.position.z=THREE.MathUtils.clamp(rig.position.z,-95,95);
-}
-
-// Desktop movement
-function updateDesktop(){
- if(renderer.xr.isPresenting)return;
-
- const speed=.14;
- const direction=new THREE.Vector3();
-
- if(forward)direction.z-=1;
- if(backward)direction.z+=1;
- if(left)direction.x-=1;
- if(right)direction.x+=1;
-
- if(direction.length()>0){
-  direction.normalize();
-
-  const f=new THREE.Vector3(
-   -Math.sin(yaw),0,-Math.cos(yaw)
-  );
-  const s=new THREE.Vector3(
-   Math.cos(yaw),0,-Math.sin(yaw)
-  );
-
-  rig.position.addScaledVector(f,-direction.z*speed);
-  rig.position.addScaledVector(s,direction.x*speed);
- }
-
- camera.rotation.order="YXZ";
- camera.rotation.y=yaw;
- camera.rotation.x=pitch;
- rig.position.x=THREE.MathUtils.clamp(rig.position.x,-40,40);
- rig.position.z=THREE.MathUtils.clamp(rig.position.z,-95,95);
-}
-
-function animate(){
- renderer.setAnimationLoop(()=>{
-  if(renderer.xr.isPresenting){
-   updateVRMovement();
-   $("interact").style.display="none";
-   $("controls").style.display="none";
-  }else{
-   $("interact").style.display="block";
-   $("controls").style.display="block";
-   updateDesktop();
-   findNearest();
-  }
-
-  renderer.render(scene,camera);
- });
-}
-
-</script>
-</body>
-</html>
+start=function(){
+ oldStart();
+ if(!started||!renderer||!scene)return;
+ S.coins=S.coins||0;
+ ensureCompanion();
+ addActionButton('fightbtn','FIGHT / ESCAPE',()=>window.fight(),'position:fixed;right:12px;bottom:16px;z-index:8;background:#a94737;color:white;padding:13px 14px');
+ addActionButton('statusbtn','STATUS',()=>window.checkStatus(),'position:fixed;right:12px;top:12px;z-index:8;background:#263b50;color:white;padding:10px 13px');
+ addActionButton('restbtn','REST',()=>window.restAnywhere(),'position:fixed;right:12px;bottom:70px;z-index:8;background:#31485e;color:white;padding:11px 14px');
+ hud();
+};
+// Rebind after the gameplay wrapper is installed so the menu starts the full game.
+$('start').addEventListener('click',e=>{e.preventDefault();start();});
+$('start').addEventListener('pointerup',e=>{e.preventDefault();start();},{passive:false});
+const originalHud=hud;
+hud=function(){
+ if(!S)return;
+ originalHud();
+ const p=$('hud');
+ p.innerHTML+='<br>Recovery: '+S.recovery+'/3 · Trust: '+S.trust+'/100 · Coins: '+(S.coins||0)+'/3';
+};
+
+</script></body></html>
