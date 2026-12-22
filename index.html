@@ -18,14 +18,74 @@ let S;
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.88});
 function say(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',3200)}
 function addBox(name,x,y,z,w,h,d,c,desc,kind='inspect'){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);o.name=name;o.castShadow=true;o.receiveShadow=true;scene.add(o);if(desc){o.userData={desc,kind};objects.push(o)}return o}
-function building(x,z,w,h,d,c,label){addBox(label,x,h/2,z,w,h,d,c);for(let y=2;y<h-1;y+=3)for(let xx=-w/2+1.3;xx<w/2-1;xx+=2.8)addBox('Window',x+xx,y,z-d/2-.04,1.15,1.3,.08,0x8fb4c9);addBox('Roof',x,h+.12,z,w+.3,.25,d+.3,0x46515b)}
+function building(x,z,w,h,d,c,label){
+  const body=addBox(label,x,h/2,z,w,h,d,c);
+  const trim=0x756d63,glass=0x243b4a,frame=0xd0c5b1;
+  // Architectural cornice and floor bands give each block a real street profile.
+  addBox(label+' lower plinth',x,.42,z-d/2-.12,w,.7,.24,0x625d57);
+  addBox(label+' cornice',x,h-.35,z-d/2-.16,w+.5,.35,.32,trim);
+  addBox(label+' roof parapet',x,h+.45,z,w+.5,.75,d+.5,0x77736d);
+  for(let y=2.4;y<h-1.2;y+=3.15){
+    addBox('Facade floor band',x,y-.95,z-d/2-.13,w,.13,.18,frame);
+    for(let xx=-w/2+1.5;xx<w/2-1;xx+=2.9){
+      const wx=x+xx,wy=y;
+      addBox('Window surround',wx,wy,z-d/2-.16,1.65,1.95,.18,frame);
+      addBox('Recessed window glass',wx,wy,z-d/2-.27,1.32,1.62,.08,glass);
+      addBox('Window center mullion',wx,wy,z-d/2-.33,.07,1.62,.05,frame);
+      addBox('Window sill',wx,wy-.91,z-d/2-.36,1.75,.13,.25,frame);
+      if(y>5)addBox('Window awning',wx,wy+.93,z-d/2-.3,1.75,.12,.42,trim);
+    }
+  }
+  // Ground-floor shopfront, doorway and sign fascia.
+  addBox('Storefront fascia',x,2.75,z-d/2-.2,w-.8,.65,.24,0x3b4650);
+  addBox('Entry door',x-w*.29,1.35,z-d/2-.23,1.25,2.55,.2,0x273d4b);
+  addBox('Door glass',x-w*.29,1.55,z-d/2-.36,.85,1.75,.06,0x7896a0);
+  addBox('Door handle',x-w*.29+.43,1.35,z-d/2-.42,.06,.35,.06,0xd5b879);
+  for(let xx=-w/2+2.4;xx<w/2-1.4;xx+=3.2){
+    addBox('Shop window frame',x+xx,1.65,z-d/2-.22,2.55,2.25,.2,frame);
+    addBox('Shop window glass',x+xx,1.65,z-d/2-.34,2.25,1.95,.07,0x385563);
+  }
+  // Roof plant and ventilation units.
+  for(let i=0;i<Math.max(1,Math.floor(w/8));i++){
+    const unit=addBox('Rooftop HVAC',x-w*.28+i*3.2,h+.88,z,1.8,.8,1.35,0x59636a);
+    addBox('HVAC grille',x-w*.28+i*3.2,h+.9,z-d*.12-.7,1.15,.4,.05,0x303a40);
+  }
+  // Fire escape ladder and landings on taller buildings.
+  if(h>16){
+    for(let y=5;y<h-2;y+=5){
+      addBox('Fire escape landing',x+w/2+.38,y,z-d/2+.4,1.2,.14,2.8,0x353b40);
+      addBox('Fire escape rail',x+w/2+.38,y+.55,z-d/2+.4,1.2,.08,.08,0x353b40);
+    }
+    addBox('Fire escape ladder',x+w/2+.38,h*.48,z-d/2+.4,.12,h*.7,.12,0x353b40);
+  }
+}
 function person(name,x,z,color,desc,kind='talk'){let g=new THREE.Group();let torso=new THREE.Mesh(new THREE.CylinderGeometry(.27,.34,1.15,10),mat(color));torso.position.y=1.1;g.add(torso);let head=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),mat(0xb98562));head.position.y=1.85;g.add(head);g.position.set(x,0,z);scene.add(g);let o=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),new THREE.MeshBasicMaterial({visible:false}));o.position.y=1.2;g.add(o);o.name=name;o.userData={desc,kind,npc:g};objects.push(o);npcs.push({g,home:new THREE.Vector3(x,0,z),phase:Math.random()*8,kind});return g}
-function tent(x,z){let roof=new THREE.Mesh(new THREE.ConeGeometry(2.1,2.1,4),mat(0x8b6d4b));roof.position.set(x,1,z);roof.rotation.y=Math.PI/4;roof.scale.set(1.25,1,1.15);scene.add(roof);addBox('Tent supplies',x+2,.4,z,.9,.8,.8,0x796044,'Your belongings and supplies.','tent');addBox('Sleeping bag',x-.9,.2,z+1,.9,.25,1.6,0x445968,'A worn sleeping bag.','inspect')}
+function tent(x,z){
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const canvas=new THREE.MeshStandardMaterial({color:0x806047,roughness:1,side:THREE.DoubleSide});
+  const dark=new THREE.MeshStandardMaterial({color:0x3b3028,roughness:1});
+  const pole=new THREE.MeshStandardMaterial({color:0x55514b,metalness:.35,roughness:.7});
+  // A-frame shelter with two sloped fabric sides, open entrance and visible ridge pole.
+  const sideGeo=new THREE.BufferGeometry();
+  sideGeo.setAttribute('position',new THREE.Float32BufferAttribute([-1.5,.08,-1.35,0,1.85,-1.35,0,1.85,1.35,-1.5,.08,1.35],3));
+  sideGeo.setIndex([0,1,2,0,2,3]);sideGeo.computeVertexNormals();
+  const left=new THREE.Mesh(sideGeo,canvas);left.castShadow=true;left.receiveShadow=true;g.add(left);
+  const rightGeo=sideGeo.clone();const p=rightGeo.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,-p.getX(i));p.needsUpdate=true;rightGeo.computeVertexNormals();
+  const right=new THREE.Mesh(rightGeo,canvas);right.castShadow=true;right.receiveShadow=true;g.add(right);
+  const ridge=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.9,8),pole);ridge.rotation.x=Math.PI/2;ridge.position.set(0,1.84,0);g.add(ridge);
+  for(const zz of [-1.35,1.35]){const support=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.05,7),pole);support.position.set(0,1,zz);g.add(support)}
+  const floor=new THREE.Mesh(new THREE.BoxGeometry(2.5,.09,2.7),dark);floor.position.set(0,.08,0);g.add(floor);
+  const flap=new THREE.Mesh(new THREE.PlaneGeometry(1.25,1.72),new THREE.MeshStandardMaterial({color:0x493a30,side:THREE.DoubleSide}));flap.position.set(0,.92,-1.37);g.add(flap);
+  const bedding=new THREE.Mesh(new THREE.BoxGeometry(.85,.18,1.65),mat(0x465765));bedding.position.set(0,.2,.35);g.add(bedding);
+  scene.add(g);
+  addBox('Tent supplies',x+2,.42,z,.95,.8,.8,0x796044,'Bags and belongings beside the tent.','tent');
+  addBox('Sleeping bag',x-.9,.2,z+1,.9,.25,1.6,0x445968,'A worn sleeping bag.','inspect');
+}
 function makeCity(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x9bbbd0);scene.fog=new THREE.Fog(0x9bbbd0,65,190);
  rig=new THREE.Group();scene.add(rig);camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,400);camera.position.y=1.7;rig.add(camera);
- renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');document.body.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xffffff,0x53606b,2));let sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-25,50,30);scene.add(sun);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');document.body.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xe4efff,0x55505a,1.65));let sun=new THREE.DirectionalLight(0xffe2b8,2.35);sun.position.set(-25,50,30);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-.00025;scene.add(sun);
  addBox('Ground',0,-.25,0,110,.3,190,0x777b78);addBox('Street',0,-.02,0,12,.12,190,0x30343a);addBox('Sidewalk',-8,.08,0,4,.2,190,0xa7a49c);addBox('Sidewalk',8,.08,0,4,.2,190,0xa7a49c);
  for(let z=-90;z<95;z+=12)addBox('Road line',0,.06,z,.15,.03,5,0xf1d15d);
  building(-19,-18,14,17,18,0xb7a58f,'Apartment block');building(19,-18,14,20,18,0xc8b69e,'Storefront block');building(-20,45,15,21,18,0xb6b2a8,'Office building');building(20,45,15,16,18,0xb4a18e,'Warehouse');building(-28,-60,18,24,18,0xa4a7a8,'Downtown tower');building(28,-60,18,22,18,0xb9ad9d,'Downtown tower');
