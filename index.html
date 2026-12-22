@@ -13,6 +13,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const $=id=>document.getElementById(id);
 let scene,camera,renderer,rig,clock,started=false,yaw=0,pitch=0,drag=false,lx=0,ly=0,near=null,move={f:0,b:0,l:0,r:0};
 const objects=[],npcs=[],keys={};let toastTimer,game;
+let viewArms=null,vrHands=[];
 const defaults=()=>({cash:12,health:100,hunger:85,energy:85,day:1,hour:8,minute:0,warning:0,tent:false,tentX:10,tentZ:15,inventory:[],recovery:0,arrestDays:0,bailed:false,trust:35,partnerHere:true,partnerCash:0,mission:'Find a safe place and learn about local support.',visited:{},sold:0,food:1,water:1});
 let S;
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.88});
@@ -81,10 +82,30 @@ function tent(x,z){
   addBox('Tent supplies',x+2,.42,z,.95,.8,.8,0x796044,'Bags and belongings beside the tent.','tent');
   addBox('Sleeping bag',x-.9,.2,z+1,.9,.25,1.6,0x445968,'A worn sleeping bag.','inspect');
 }
+function makeViewArms(){
+  const sleeveMat=mat(0x34495a),skinMat=mat(0xb98562);
+  viewArms=new THREE.Group();camera.add(viewArms);
+  for(const side of [-1,1]){
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.105,.145,.72,12),sleeveMat);
+    arm.rotation.z=side*.48;arm.position.set(side*.36,-.48,-.62);viewArms.add(arm);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),skinMat);
+    hand.position.set(side*.48,-.82,-.82);viewArms.add(hand);
+  }
+  for(let i=0;i<2;i++){
+    const grip=renderer.xr.getControllerGrip(i);
+    const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.075,.11,.48,10),sleeveMat);
+    sleeve.rotation.x=Math.PI/2;sleeve.position.z=.22;grip.add(sleeve);
+    const palm=new THREE.Mesh(new THREE.BoxGeometry(.17,.12,.2),skinMat);palm.position.z=-.04;grip.add(palm);
+    for(let f=0;f<4;f++){const finger=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.11,6),skinMat);finger.rotation.x=Math.PI/2;finger.position.set(-.06+f*.04,-.01,-.17);grip.add(finger)}
+    scene.add(grip);vrHands.push(grip);
+  }
+  renderer.xr.addEventListener('sessionstart',()=>{viewArms.visible=false});
+  renderer.xr.addEventListener('sessionend',()=>{viewArms.visible=true});
+}
 function makeCity(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x9bbbd0);scene.fog=new THREE.Fog(0x9bbbd0,65,190);
  rig=new THREE.Group();scene.add(rig);camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,400);camera.position.y=1.7;rig.add(camera);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');document.body.appendChild(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');document.body.appendChild(renderer.domElement);makeViewArms();
  scene.add(new THREE.HemisphereLight(0xe4efff,0x55505a,1.65));let sun=new THREE.DirectionalLight(0xffe2b8,2.35);sun.position.set(-25,50,30);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-.00025;scene.add(sun);
  addBox('Ground',0,-.25,0,110,.3,190,0x777b78);addBox('Street',0,-.02,0,12,.12,190,0x30343a);addBox('Sidewalk',-8,.08,0,4,.2,190,0xa7a49c);addBox('Sidewalk',8,.08,0,4,.2,190,0xa7a49c);
  for(let z=-90;z<95;z+=12)addBox('Road line',0,.06,z,.15,.03,5,0xf1d15d);
@@ -141,7 +162,7 @@ window.shareFood=()=>{if(S.food<1){say('You have no food to share.');return}S.fo
 window.partnerHelp=()=>{if(S.trust>=65){S.partnerCash+=25;S.cash+=25;S.trust-=5;say('She helped you with $25.');}else say('She cares, but trust needs to grow before she can help.');save();hud();act({userData:{kind:'girlfriend'}})};
 window.getReferral=()=>{S.mission='Visit the rehabilitation center and attend support sessions.';S.trust=Math.min(100,S.trust+3);say('You received a community support referral.');save();closePanel();hud()};
 function tentSetup(){if(S.tent){say('Your tent is already set up.');return}S.tent=true;S.tentX=rig.position.x;S.tentZ=rig.position.z-2;S.warning=0;S.mission='Keep your tent safe. Move it if police issue warnings.';say('Tent set up. Remember to move it if warned.');save();hud()}
-function nearest(){let best=3.2,found=null;for(let o of objects){let p=new THREE.Vector3();o.getWorldPosition(p);let d=camera.getWorldPosition(new THREE.Vector3()).distanceTo(p);if(d<best){best=d;found=o}}near=found;if(found){$('target').style.display='block';$('target').textContent='E / INTERACT · '+found.name;$('act').style.display='block'}else{$('target').style.display='none';$('act').style.display='block'}}
+function nearest(){if(!camera||!rig)return;const origin=new THREE.Vector3(),dir=new THREE.Vector3();camera.getWorldPosition(origin);camera.getWorldDirection(dir);let best=5.2,found=null;for(const o of objects){const p=new THREE.Vector3();o.getWorldPosition(p);const delta=p.sub(origin),d=delta.length();if(d>best||d<.25)continue;if(delta.normalize().dot(dir)>.48){best=d;found=o}}near=found;if(found){$('target').style.display='block';$('target').textContent='AIM + TRIGGER / INTERACT · '+found.name;$('act').style.display='block'}else{$('target').style.display='none';$('act').style.display='block'}}
 function update(dt){if(renderer.xr.isPresenting){let session=renderer.xr.getSession();for(let src of session.inputSources){if(!src.gamepad)continue;let a=src.gamepad.axes;if(src.handedness==='left'){let x=a.length>3?a[2]:a[0],z=a.length>3?a[3]:a[1];let v=new THREE.Vector3(x,0,z).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);rig.position.addScaledVector(v,dt*5)}if(src.handedness==='right'){let x=a.length>3?a[2]:a[0];yaw-=x*dt*2}}}
  else{let f=(keys.w||keys.arrowup||move.f?1:0)-(keys.s||keys.arrowdown||move.b?1:0),s=(keys.d||keys.arrowright||move.r?1:0)-(keys.a||keys.arrowleft||move.l?1:0);let v=new THREE.Vector3(s,0,-f);if(v.length())v.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);rig.position.addScaledVector(v,dt*5);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
  rig.position.x=THREE.MathUtils.clamp(rig.position.x,-48,48);rig.position.z=THREE.MathUtils.clamp(rig.position.z,-92,92);
@@ -197,13 +218,14 @@ update=function(dt){
  if(S.tent&&!playerTent)makePlayerTent();
  if(!S.tent&&playerTent){scene.remove(playerTent);playerTent=null;if(playerTentMarker){scene.remove(playerTentMarker);let ix=objects.indexOf(playerTentMarker);if(ix>=0)objects.splice(ix,1);playerTentMarker=null}}
  if(renderer.xr.isPresenting){
+  nearest();
   rig.rotation.y=yaw;
   const session=renderer.xr.getSession();
   for(const src of session.inputSources){
    if(!src.gamepad)continue;
    const pressed=!!(src.gamepad.buttons[0]&&src.gamepad.buttons[0].pressed);
-   if(src.handedness==='right'&&pressed&&!lastTrigger&&near)act(near);
-   if(src.handedness==='right')lastTrigger=pressed;
+   if(pressed&&!lastTrigger&&near)act(near);
+   if(pressed)lastTrigger=true;else if(!session.inputSources.some(q=>q.gamepad&&q.gamepad.buttons[0]&&q.gamepad.buttons[0].pressed))lastTrigger=false;
   }
  }
  setCompanionFollow(dt);
