@@ -186,7 +186,7 @@ window.fight=()=>{
  save();hud();
 };
 window.checkStatus=()=>{
- panel('<h2>Survival status</h2><p>Health: '+Math.round(S.health)+'% · Hunger: '+Math.round(S.hunger)+'% · Energy: '+Math.round(S.energy)+'%</p><p>Cash: '+S.cash+'' · Food: '+S.food+' · Water: '+S.water+'</p><p>Recovery sessions: '+S.recovery+'/3 · Girlfriend trust: '+S.trust+'/100</p><p>Electronics sold: '+S.sold+' · Items carried: '+S.inventory.length+'</p><p>Visited stations: '+Object.keys(S.visited||{}).join(', ')+'</p><button class="secondary" onclick="window.closePanel()">Close</button>');
+ panel('<h2>Survival status</h2><p>Health: '+Math.round(S.health)+'% · Hunger: '+Math.round(S.hunger)+'% · Energy: '+Math.round(S.energy)+'%</p><p>Cash: '+S.cash+' · Food: '+S.food+' · Water: '+S.water+'</p><p>Recovery sessions: '+S.recovery+'/3 · Girlfriend trust: '+S.trust+'/100</p><p>Electronics sold: '+S.sold+' · Items carried: '+S.inventory.length+'</p><p>Visited stations: '+Object.keys(S.visited||{}).join(', ')+'</p><button class="secondary" onclick="window.closePanel()">Close</button>');
 };
 window.restAnywhere=()=>{
  if(S.energy>=95){say('You are already rested.');return}
