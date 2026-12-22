@@ -83,23 +83,44 @@ function tent(x,z){
   addBox('Sleeping bag',x-.9,.2,z+1,.9,.25,1.6,0x445968,'A worn sleeping bag.','inspect');
 }
 function makeViewArms(){
-  const sleeveMat=mat(0x34495a),skinMat=mat(0xb98562);
-  viewArms=new THREE.Group();camera.add(viewArms);
+  // Camera-space arms remain visible in both desktop and immersive Quest mode.
+  // They sit low in the view so they read as the player's own forearms.
+  const sleeveMat=new THREE.MeshStandardMaterial({color:0x263b50,roughness:.92});
+  const cuffMat=new THREE.MeshStandardMaterial({color:0x182733,roughness:.9});
+  const skinMat=new THREE.MeshStandardMaterial({color:0xb98562,roughness:.88});
+  const detailMat=new THREE.MeshStandardMaterial({color:0x9b684e,roughness:.9});
+  viewArms=new THREE.Group();
+  viewArms.name='VISIBLE FIRST PERSON ARMS';
+  viewArms.position.set(0,0,0);
+  camera.add(viewArms);
   for(const side of [-1,1]){
-    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.105,.145,.72,12),sleeveMat);
-    arm.rotation.z=side*.48;arm.position.set(side*.36,-.48,-.62);viewArms.add(arm);
-    const hand=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),skinMat);
-    hand.position.set(side*.48,-.82,-.82);viewArms.add(hand);
+    const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.17,14,12),sleeveMat);
+    shoulder.position.set(side*.31,-.39,-.55);shoulder.scale.set(1,.9,1.15);viewArms.add(shoulder);
+    const forearm=new THREE.Mesh(new THREE.CylinderGeometry(.115,.155,.68,14),sleeveMat);
+    forearm.rotation.z=side*.55;forearm.position.set(side*.42,-.62,-.72);viewArms.add(forearm);
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.12,12),cuffMat);
+    cuff.rotation.z=side*.55;cuff.position.set(side*.56,-.85,-.84);viewArms.add(cuff);
+    const palm=new THREE.Mesh(new THREE.BoxGeometry(.2,.14,.24),skinMat);
+    palm.position.set(side*.59,-.94,-.9);palm.rotation.z=side*.12;viewArms.add(palm);
+    for(let f=0;f<4;f++){
+      const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.027,.105,3,7),skinMat);
+      finger.rotation.x=Math.PI/2;
+      finger.position.set(side*(.51+f*.052),-1.035,-1.035);viewArms.add(finger);
+    }
+    const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(.035,.09,3,7),detailMat);
+    thumb.rotation.set(.35,0,side*.8);thumb.position.set(side*.72,-.98,-.96);viewArms.add(thumb);
   }
+  viewArms.visible=true;
+  // Keep simple controller meshes too, but never hide the camera-space arms in VR.
   for(let i=0;i<2;i++){
     const grip=renderer.xr.getControllerGrip(i);
-    const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.075,.11,.48,10),sleeveMat);
-    sleeve.rotation.x=Math.PI/2;sleeve.position.z=.22;grip.add(sleeve);
-    const palm=new THREE.Mesh(new THREE.BoxGeometry(.17,.12,.2),skinMat);palm.position.z=-.04;grip.add(palm);
-    for(let f=0;f<4;f++){const finger=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.11,6),skinMat);finger.rotation.x=Math.PI/2;finger.position.set(-.06+f*.04,-.01,-.17);grip.add(finger)}
+    const controllerBody=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.19,4,8),cuffMat);
+    controllerBody.rotation.x=Math.PI/2;controllerBody.position.z=-.02;grip.add(controllerBody);
+    const controllerTip=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),skinMat);
+    controllerTip.position.z=-.17;grip.add(controllerTip);
     scene.add(grip);vrHands.push(grip);
   }
-  renderer.xr.addEventListener('sessionstart',()=>{viewArms.visible=false});
+  renderer.xr.addEventListener('sessionstart',()=>{viewArms.visible=true});
   renderer.xr.addEventListener('sessionend',()=>{viewArms.visible=true});
 }
 function makeCity(){
