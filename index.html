@@ -101,7 +101,7 @@ addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/inn
 
 /* THREE STRIKES gameplay expansion */
 let playerTent=null, playerTentMarker=null, fightCooldown=0, policeClock=0, lastTrigger=false, companion=null, companionClock=0;
-const oldUpdate=update, oldStart=start, oldAct=act;
+const oldUpdate=update, oldStart=start, oldAct=act, oldAddItem=addItem;
 function makePlayerTent(){
  if(playerTent)scene.remove(playerTent);
  if(playerTentMarker){scene.remove(playerTentMarker);let ix=objects.indexOf(playerTentMarker);if(ix>=0)objects.splice(ix,1);playerTentMarker=null;}
@@ -157,8 +157,10 @@ update=function(dt){
  }
  if(S.health<=0&&S.arrestDays===0){S.health=25;S.energy=10;S.hunger=15;say('You collapsed from exhaustion. You woke up nearby with low energy.');save();hud()}
 };
+addItem=function(){oldAddItem();if(Math.random()<.45){S.coins=(S.coins||0)+1;say('You found a coin. Rehab access coins: '+S.coins+'/3.')}};
 act=function(o){
  if(!o)return;
+ if(o.userData.kind==='rehab'&&(S.coins||0)<3){panel('<h2>Rehabilitation & Support</h2><p>The center asks you to collect three coins from dumpsters before starting the recovery program.</p><p>Coins collected: '+(S.coins||0)+'/3</p><button class="secondary" onclick="window.closePanel()">Close</button>');return;}
  if(o.userData.kind==='tent'){
   panel('<h2>Your tent</h2><p>Police warnings: '+S.warning+'/2. Your tent must be moved after warnings.</p><button onclick="window.packTent()">Pack tent</button><button onclick="window.moveTent()">Move tent nearby</button><button onclick="window.sleep()">Sleep</button><button class="secondary" onclick="window.closePanel()">Close</button>');
  }else oldAct(o);
@@ -206,6 +208,7 @@ function addActionButton(id,label,fn,css){
 start=function(){
  oldStart();
  if(!started||!renderer||!scene)return;
+ S.coins=S.coins||0;
  ensureCompanion();
  addActionButton('fightbtn','FIGHT / ESCAPE',()=>window.fight(),'position:fixed;right:12px;bottom:16px;z-index:8;background:#a94737;color:white;padding:13px 14px');
  addActionButton('statusbtn','STATUS',()=>window.checkStatus(),'position:fixed;right:12px;top:12px;z-index:8;background:#263b50;color:white;padding:10px 13px');
@@ -217,7 +220,7 @@ hud=function(){
  if(!S)return;
  originalHud();
  const p=$('hud');
- p.innerHTML+='<br>Recovery: '+S.recovery+'/3 · Trust: '+S.trust+'/100';
+ p.innerHTML+='<br>Recovery: '+S.recovery+'/3 · Trust: '+S.trust+'/100 · Coins: '+(S.coins||0)+'/3';
 };
 
 </script></body></html>
