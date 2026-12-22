@@ -100,15 +100,17 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.tar
 addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
 
 /* THREE STRIKES gameplay expansion */
-let playerTent=null, fightCooldown=0, policeClock=0, lastTrigger=false, companion=null, companionClock=0;
+let playerTent=null, playerTentMarker=null, fightCooldown=0, policeClock=0, lastTrigger=false, companion=null, companionClock=0;
 const oldUpdate=update, oldStart=start, oldAct=act;
 function makePlayerTent(){
  if(playerTent)scene.remove(playerTent);
+ if(playerTentMarker){scene.remove(playerTentMarker);let ix=objects.indexOf(playerTentMarker);if(ix>=0)objects.splice(ix,1);playerTentMarker=null;}
  playerTent=new THREE.Group();
  const fabric=new THREE.MeshStandardMaterial({color:0x9a6845,roughness:1});
  const a=new THREE.Mesh(new THREE.ConeGeometry(1.7,1.8,4),fabric);a.rotation.y=Math.PI/4;a.scale.set(1.3,1,1);a.position.y=.9;playerTent.add(a);
  const bed=new THREE.Mesh(new THREE.BoxGeometry(1.1,.18,1.7),mat(0x394b5b));bed.position.set(0,.12,1.25);playerTent.add(bed);
  playerTent.position.set(S.tentX,0,S.tentZ);scene.add(playerTent);
+ playerTentMarker=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),new THREE.MeshBasicMaterial({visible:false}));playerTentMarker.position.set(S.tentX,1,S.tentZ);playerTentMarker.name='Your tent';playerTentMarker.userData={kind:'tent',desc:'Your tent. Pack it, move it or sleep.'};scene.add(playerTentMarker);objects.push(playerTentMarker);
 }
 function ensureCompanion(){
  const p=npcs.find(n=>n.kind==='girlfriend');
@@ -124,7 +126,7 @@ function setCompanionFollow(dt){
 function arrest(reason){
  if(S.arrestDays>0)return;
  S.arrestDays=5;S.tent=false;S.warning=0;
- if(playerTent){scene.remove(playerTent);playerTent=null}
+ if(playerTent){scene.remove(playerTent);playerTent=null}if(playerTentMarker){scene.remove(playerTentMarker);let ix=objects.indexOf(playerTentMarker);if(ix>=0)objects.splice(ix,1);playerTentMarker=null}
  S.mission='In custody: pay $250 bail or serve five in-game days.';
  panel('<h2>Arrested</h2><p>'+reason+'</p><p>You can pay $250 bail or serve five in-game days.</p><button onclick="window.bail()">Pay $250 bail</button><button onclick="window.serve()">Serve 5 days</button>');
  save();hud();
@@ -133,7 +135,7 @@ update=function(dt){
  oldUpdate(dt);
  if(!S||!renderer)return;
  if(S.tent&&!playerTent)makePlayerTent();
- if(!S.tent&&playerTent){scene.remove(playerTent);playerTent=null}
+ if(!S.tent&&playerTent){scene.remove(playerTent);playerTent=null;if(playerTentMarker){scene.remove(playerTentMarker);let ix=objects.indexOf(playerTentMarker);if(ix>=0)objects.splice(ix,1);playerTentMarker=null}}
  if(renderer.xr.isPresenting){
   rig.rotation.y=yaw;
   const session=renderer.xr.getSession();
